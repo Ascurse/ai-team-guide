@@ -20,6 +20,12 @@ export const STRINGS = {
       schemas: 'Схемы инструментов',
       history: 'История и файлы',
     },
+    cardfile: {
+      rest: 'наведите на лоток',
+      summary: (k) => `сводка ходов 1–${k}`,
+      turn: (n) => `ход ${String(n).padStart(2, '0')}`,
+      inWindow: (n) => `В окне остаются сводка и ${ruTurns(n)} дословно`,
+    },
     guess: {
       known: {
         text: 'Столица Франции —',
@@ -118,6 +124,12 @@ export const STRINGS = {
       instructions: 'Instructions',
       schemas: 'Tool schemas',
       history: 'History and files',
+    },
+    cardfile: {
+      rest: 'hover the tray',
+      summary: (k) => `summary of turns 1–${k}`,
+      turn: (n) => `turn ${String(n).padStart(2, '0')}`,
+      inWindow: (n) => `The window keeps the summary and ${enTurns(n)} verbatim`,
     },
     guess: {
       known: {

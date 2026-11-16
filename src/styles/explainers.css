@@ -234,3 +234,6 @@ html:not(.js) .js-only{display:none}
 .mt-ctx[data-level=compact] .mt-ctx-bar i{background:var(--c4)}
 .mt-ctx[data-level=fresh] .mt-ctx-bar i{background:var(--bad)}
 .mt-ctx-msg{margin:var(--space-2xs) 0 0;font-size:var(--text-xs);line-height:1.4;min-height:2.8em}
+.cf-plate{position:relative;max-width:560px;margin:0 auto var(--space-sm);--hairline-plate:var(--color-paper-3);--hairline-hi:var(--color-ink);--hairline-edge:var(--color-muted);--hairline-mid:color-mix(in oklch,var(--color-muted) 60%,var(--color-paper-3));--hairline-lo:color-mix(in oklch,var(--color-muted) 30%,var(--color-paper-3))}
+.cf-read{position:absolute;top:0;left:0;z-index:1;font-size:var(--text-xs);color:var(--color-muted);font-variant-numeric:tabular-nums}
+#fig-compact .msg{min-height:1.5em}

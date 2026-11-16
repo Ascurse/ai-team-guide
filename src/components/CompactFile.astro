@@ -1,0 +1,44 @@
+---
+import { PACKED_MAX, PACKED_MIN, TURNS } from '../lib/cardfile.js';
+
+const { lang } = Astro.props;
+const T = {
+  ru: {
+    aria: 'Картотека сжатия',
+    title: 'Картотека: что остаётся от переписки после сжатия',
+    lead: 'В лотке двенадцать карточек, по одной на ход. Старые ходы сжаты в плотный блок у задней стенки: это сводка. Наведите указатель: свежая карточка встаёт одна, а блок поднимается только целиком. Отдельный старый ход из него уже не достать.',
+    stageAria: 'Лоток с карточками: старые ходы сжаты в один блок, свежие стоят по одной',
+    packed: 'Сжато ходов:',
+    of: `из ${TURNS}`,
+    play: 'Показать обход',
+    note: 'У сжатой карточки осталась одна строка из четырёх: в сводку попадают решения и состояние работы, а дословные формулировки, вывод команд и ход рассуждений пропадают. Пустое место в лотке спереди показывает, сколько окна освободилось. Учебная картинка: настоящая сводка занимает не долю каждого хода, а один общий текст.',
+  },
+  en: {
+    aria: 'Compaction card file',
+    title: 'Card file: what is left of the conversation after compaction',
+    lead: 'The tray holds twelve cards, one per turn. The old turns are packed into a tight block at the back wall: that is the summary. Hover: a recent card stands up alone, while the block rises only as a whole. A single old turn can no longer be pulled out of it.',
+    stageAria: 'A tray of cards: old turns packed into one block, recent ones standing one by one',
+    packed: 'Turns compacted:',
+    of: `of ${TURNS}`,
+    play: 'Play the tour',
+    note: 'A packed card keeps one line out of four: decisions and the state of the work go into the summary, while exact wording, command output and the chain of reasoning are gone. The bare tray at the front shows how much of the window was freed. A teaching picture: a real summary is one shared text, not a share of each turn.',
+  },
+}[lang];
+---
+<section class="fig" id="fig-compact" aria-label={T.aria}>
+<h3>{T.title}</h3>
+<p class="lead">{T.lead}</p>
+<div class="js-only">
+<div class="cf-plate">
+<span class="cf-read" id="cf-read" aria-live="polite"></span>
+<div id="cf-stage" data-hairline="cardfile" role="img" aria-label={T.stageAria}></div>
+</div>
+<div class="row">
+<label for="cf-packed" style="flex:1 1 220px">{T.packed} <strong id="cf-packed-n"></strong> {T.of}
+<input id="cf-packed" type="range" min={PACKED_MIN} max={PACKED_MAX} step="1"></label>
+<button class="btn" id="cf-play" type="button" aria-pressed="false">{T.play}</button>
+</div>
+<div class="msg" id="cf-window"></div>
+</div>
+<p class="note">{T.note}</p>
+</section>
