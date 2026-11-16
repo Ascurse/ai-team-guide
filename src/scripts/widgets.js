@@ -1,11 +1,17 @@
 import {PRICES,START,COMPACT_TO,PER_TURN,MAX_SCALE,simulate,fmtK,money,message} from '../lib/sim.js';
 import {publishState,readState,browserStorage} from '../lib/context-link.js';
 import {LANG,T as TEXT} from './lang.js';
+import { mountFigure } from './figure.js';
+import stackSpec from './figures/stack.js';
+import oddsSpec from './figures/odds.js';
+import weightsSpec from './figures/weights.js';
+import { stackSheets, weightIndex, guessSharpness } from '../lib/widget-figures.js';
 
 var $=function(i){return document.getElementById(i)};
 
 export function initSim(){
   var events={},sel=$('s-model'),turn=$('s-turn');
+  var figure=mountFigure('sim-stage',stackSpec,1);
   Object.keys(PRICES).forEach(function(m){sel.add(new Option(m,m))});
   var marks=[[200000,TEXT.sim.compactMark],[250000,'250K']];
   marks.forEach(function(m){var d=document.createElement('div');d.className='mark';d.style.left=(m[0]/MAX_SCALE*100)+'%';$('s-stack').appendChild(d)});
@@ -26,6 +32,7 @@ export function initSim(){
     $('s-mcp').disabled=$('s-compact').disabled=n>=50;
     if(cur.hist<=COMPACT_TO+PER_TURN)$('s-compact').disabled=true;
     publishState({turn:n,model:sel.value,events:events},{storage:browserStorage(),target:document});
+    figure.set(stackSheets(cur));
     $('s-spark').innerHTML=all.map(function(a,i){return '<i class="'+(a.miss?'miss ':'')+(i>=n?'off':'')+'" style="height:'+Math.max(2,a.cost/max*100)+'%"></i>'}).join('');
   }
   function act(type){var n=+turn.value+1;if(n>50)return;Object.keys(events).forEach(function(k){if(+k>=n)delete events[k]});events[n]=type;turn.value=n;render()}
@@ -38,9 +45,11 @@ export function initSim(){
 export function initGuess(){
   var D=TEXT.guess;
   var mode='known';
+  var figure=mountFigure('guess-stage',oddsSpec,1);
   function pick(w){var r=Math.random()*100,s=0;for(var i=0;i<w.length;i++){s+=w[i][1];if(r<s)return i}return 0}
   function render(){
     var d=D[mode],i=pick(d.words);
+    figure.set(guessSharpness(mode),i);
     $('g-text').textContent=d.text;$('g-word').textContent=d.words[i][0];$('g-msg').textContent=d.msg;
     $('g-bars').innerHTML=d.words.map(function(w,k){return '<div class="bar'+(k===i?' hl':'')+'"><span>'+w[0]+'</span><div class="t"><i style="width:'+w[1]+'%"></i></div><span>'+w[1]+'%</span></div>'}).join('');
   }
@@ -53,11 +62,13 @@ export function initGuess(){
 export function initPicker(){
   var T=TEXT.picker.tasks;
   var S=TEXT.picker.sizes;
+  var figure=mountFigure('picker-stage',weightsSpec,0);
   T.forEach(function(t,i){$('p-task').add(new Option(t[0],i))});
   S.forEach(function(s,i){$('p-size').add(new Option(s[0],i))});$('p-size').value=1;
   function render(){
     var t=T[+$('p-task').value],turns=S[+$('p-size').value][1],costs={},max=0;
     Object.keys(PRICES).forEach(function(m){var a=simulate(turns,{},PRICES[m]);costs[m]=a[a.length-1].total;if(costs[m]>max)max=costs[m]});
+    figure.set(weightIndex(t[1]));
     $('p-model').textContent=t[1]+', effort '+t[2];$('p-why').textContent=t[3];$('p-claude').textContent=TEXT.picker.inClaude(t[4]);
     $('p-bars').innerHTML=Object.keys(PRICES).map(function(m){return '<div class="bar'+(m===t[1]?' hl':'')+'"><span>'+m.replace(/GPT-[\d.]+ /,'')+'</span><div class="t"><i style="width:'+(costs[m]/max*100)+'%"></i></div><span>'+money(costs[m])+'</span></div>'}).join('');
   }

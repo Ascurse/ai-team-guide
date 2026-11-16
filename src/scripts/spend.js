@@ -1,5 +1,8 @@
 import { MAX_SCALE, OUTPUT_KEEP, PRICES, fmtK, money, spendAt } from '../lib/sim.js';
 import { T } from './lang.js';
+import { mountFigure } from './figure.js';
+import layersSpec from './figures/layers.js';
+import { spendFocus } from '../lib/scheme-figures.js';
 
 const $ = (id) => document.getElementById(id);
 const PRICE = PRICES['GPT-6.1 Terra'];
@@ -14,6 +17,7 @@ export function initSpend() {
   const buttons = { tools: $('m-tools'), masked: $('m-masked'), sandbox: $('m-sandbox') };
   const opts = { tools: false, outputs: null };
   let scene = null;
+  const drawers = mountFigure('spend-stage', layersSpec, +turn.value);
 
   const setFlat = (id, layers) => {
     [...$(id).children].forEach((bar, i) => { bar.style.width = `${(layers[i].size / MAX_SCALE) * 100}%`; });
@@ -22,10 +26,9 @@ export function initSpend() {
   function render() {
     const n = +turn.value;
     const base = spendAt(n, PRICE);
-    const now = spendAt(n, PRICE, {
-      outputsKeep: OUTPUT_KEEP[opts.outputs ?? 'all'],
-      toolsShare: opts.tools ? TOOLS_KEPT : 1,
-    });
+    const tricks = { outputsKeep: OUTPUT_KEEP[opts.outputs ?? 'all'], toolsShare: opts.tools ? TOOLS_KEPT : 1 };
+    const now = spendAt(n, PRICE, tricks);
+    drawers.set(n, { toolsShare: tricks.toolsShare, keep: tricks.outputsKeep, focus: spendFocus(opts) });
     $('m-n').textContent = n;
     $('m-ctx').textContent = fmtK(now.ctx);
     $('m-total').textContent = money(now.total);

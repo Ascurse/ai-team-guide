@@ -1,4 +1,5 @@
 ---
+import HairlineStage from './HairlineStage.astro';
 import { dataNote } from '../data/freshness.js';
 import * as ruLadder from '../data/ladder.js';
 import * as enLadder from '../data/en/ladder.js';
@@ -9,6 +10,8 @@ const { lang } = Astro.props;
 const { LADDER, SESSION_TURNS, ladderBars } = lang === 'en' ? enLadder : ruLadder;
 const T = {
   ru: {
+    stageAria: 'Лестница моделей: ступень на каждую модель, высота — выбранная мерка, фишка стоит на выбранной модели',
+    play: 'Показать обход',
     aria: 'Лестница моделей Codex',
     title: 'Лестница моделей: за что платите на каждой ступени',
     lead: 'Ступень выше стоит дороже, но выигрывает не везде. Переключайте мерку и нажимайте на модель.',
@@ -20,6 +23,8 @@ const T = {
     sessionPrice: (turns) => `Цена сессии, ${turns} ходов`,
   },
   en: {
+    stageAria: 'The model ladder: one step per model, height is the chosen metric, the peg stands on the chosen model',
+    play: 'Play the tour',
     aria: 'The Codex model ladder',
     title: 'The model ladder: what you pay for at each step',
     lead: 'A higher step costs more but does not win everywhere. Switch the metric and press a model.',
@@ -39,6 +44,7 @@ const [inPrice, outPrice] = PRICES[first.id];
 <section class="fig" id="fig-ladder" aria-label={T.aria}>
 <h3>{T.title}</h3>
 <p class="lead">{T.lead}</p>
+<HairlineStage id="ladder-stage" aria={T.stageAria} play={T.play} />
 <div class="row js-only">
 <button class="btn" type="button" data-metric="session" aria-pressed="true">{T.sessionPrice(SESSION_TURNS)}</button>
 <button class="btn" type="button" data-metric="made" aria-pressed="false">{T.made}</button>

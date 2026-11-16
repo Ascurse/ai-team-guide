@@ -1,4 +1,5 @@
 ---
+import HairlineStage from './HairlineStage.astro';
 import * as ruSkill from '../data/skill.js';
 import * as enSkill from '../data/en/skill.js';
 
@@ -9,6 +10,8 @@ const T = {
     aria: 'Из чего состоит скилл',
     title: 'Посмотрите, что получится',
     lead: 'Возьмём четыре рутины из первого шага. Выберите одну: появится тот же запрос, только заполненный, и файл, который примерно вернётся. Цветом отмечены его части.',
+    stageAria: 'Раскрытая папка скилла: в ней четыре вкладыша с язычками, по одному на часть файла SKILL.md, а язычок самой папки отмечает выбранную рутину. Наведите на вкладыш, чтобы узнать часть.',
+    play: 'Показать обход',
     routineGroup: 'Какую рутину взять',
     prompt: 'Запрос к модели',
     hint: 'Выделено то, что стоит заменить на своё.',
@@ -20,6 +23,8 @@ const T = {
     aria: 'What a skill is made of',
     title: 'See what you get',
     lead: 'Take the four routines from the first step. Pick one: you will see the same prompt, filled in, and roughly the file you get back. Its parts are marked in color.',
+    stageAria: 'An open skill folder with four tabbed inserts, one per part of the SKILL.md file; the folder’s own tab marks the chosen routine. Point at an insert to see the part.',
+    play: 'Play the tour',
     routineGroup: 'Which routine to use',
     prompt: 'Prompt to the model',
     hint: 'Highlighted parts are what you should replace with your own.',
@@ -32,6 +37,7 @@ const T = {
 <section class="fig" id="fig-skill" aria-label={T.aria}>
 <h3>{T.title}</h3>
 <p class="lead">{T.lead}</p>
+<HairlineStage id="skill-stage" aria={T.stageAria} play={T.play} />
 <div class="row" role="group" aria-label={T.routineGroup}>
 {SKILL_ROUTINES.map((routine, i) => <button class="btn" type="button" aria-pressed={String(i === 0)} data-routine={routine.id}>{routine.label}</button>)}
 </div>

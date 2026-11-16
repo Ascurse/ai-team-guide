@@ -1,5 +1,8 @@
-import { ALL_CATEGORIES_FILTER, ALL_TOOLS_FILTER } from '../data/tools.js';
+import { ALL_CATEGORIES_FILTER, ALL_TOOLS_FILTER, TOOL_CATEGORIES } from '../data/tools.js';
 import { T } from './lang.js';
+import { mountFigure } from './figure.js';
+import spec from './figures/rack.js';
+import { shelfIndex } from '../lib/form-figures.js';
 
 export function initTools() {
   const root = document.getElementById('fig-tools');
@@ -8,6 +11,7 @@ export function initTools() {
   const count = root.querySelector('[data-tools-count]');
   let activeFilter = ALL_TOOLS_FILTER;
   let activeCategory = ALL_CATEGORIES_FILTER;
+  const figure = mountFigure('tools-stage', spec, 0);
 
   function applyFilters() {
     for (const card of cards) {
@@ -16,8 +20,10 @@ export function initTools() {
       card.hidden = !(matchesTag && matchesCategory);
     }
 
+    const shown = TOOL_CATEGORIES.map(() => 0);
     for (const group of groups) {
       const visibleInGroup = group.querySelectorAll('.tool:not([hidden])').length;
+      shown[TOOL_CATEGORIES.findIndex((category) => category.id === group.dataset.toolGroup)] = visibleInGroup;
       const badge = group.querySelector('[data-group-count]');
       if (badge) badge.textContent = String(visibleInGroup);
       group.hidden = visibleInGroup === 0;
@@ -25,6 +31,7 @@ export function initTools() {
 
     const visibleTotal = cards.filter((card) => !card.hidden).length;
     count.textContent = T.tools.shown(visibleTotal, cards.length);
+    figure.set(shelfIndex(TOOL_CATEGORIES, activeCategory), shown);
   }
 
   root.addEventListener('click', (event) => {

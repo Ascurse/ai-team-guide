@@ -1,9 +1,17 @@
-import { T } from './lang.js';
+import * as ru from '../data/skill.js';
+import * as en from '../data/en/skill.js';
+import { LANG, T } from './lang.js';
+import { mountFigure } from './figure.js';
+import spec from './figures/folder.js';
+import { routineIndex } from '../lib/form-figures.js';
+
+const { SKILL_ROUTINES } = LANG === 'en' ? en : ru;
 
 const LABEL_RESET_MS = 2000;
 
 export function initSkill() {
   const root = document.getElementById('fig-skill');
+  const figure = mountFigure('skill-stage', spec, 0);
 
   async function copy(button) {
     const label = button.textContent;
@@ -23,5 +31,6 @@ export function initSkill() {
     if (!button) return;
     for (const other of root.querySelectorAll('[data-routine]')) other.setAttribute('aria-pressed', String(other === button));
     for (const panel of root.querySelectorAll('[data-panel]')) panel.hidden = panel.dataset.panel !== button.dataset.routine;
+    figure.set(routineIndex(SKILL_ROUTINES, button.dataset.routine));
   });
 }

@@ -1,4 +1,5 @@
 ---
+import HairlineStage from './HairlineStage.astro';
 import * as ruDelegation from '../data/delegation.js';
 import * as enDelegation from '../data/en/delegation.js';
 
@@ -6,6 +7,8 @@ const { lang } = Astro.props;
 const { DELEGATION_TASKS } = lang === 'en' ? enDelegation : ruDelegation;
 const T = {
   ru: {
+    stageAria: 'Стол главной сессии и лотки субагентов: листы — чтения файлов, карточки на столе — выводы субагентов',
+    play: 'Показать обход',
     aria: 'Что делегация делает с контекстом',
     title: 'Дерево делегации: где остаётся шум',
     lead: '20 чтений файлов либо лежат в главной сессии, либо остаются у субагента, а к вам приходит вывод. Выберите, сколько субагентов работает.',
@@ -22,6 +25,8 @@ const T = {
     task: 'Задача',
   },
   en: {
+    stageAria: "The main session's desk and the subagents' trays: sheets are file reads, cards on the desk are subagent outputs",
+    play: 'Play the tour',
     aria: 'What delegation does to the context',
     title: 'Delegation tree: where the noise stays',
     lead: '20 file reads either sit in the main session or stay with a subagent, and only the output reaches you. Choose how many subagents work.',
@@ -42,6 +47,7 @@ const T = {
 <section class="fig" id="fig-delegation" aria-label={T.aria}>
 <h3>{T.title}</h3>
 <p class="lead">{T.lead}</p>
+<HairlineStage id="deleg-stage" aria={T.stageAria} play={T.play} />
 <div class="js-only">
 <div class="row" id="d-count">
 <span>{T.count}</span>

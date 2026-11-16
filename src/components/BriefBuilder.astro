@@ -1,4 +1,5 @@
 ---
+import HairlineStage from './HairlineStage.astro';
 import * as ruBrief from '../data/brief.js';
 import * as enBrief from '../data/en/brief.js';
 
@@ -10,6 +11,8 @@ const T = {
     title: 'Соберите постановку сами',
     lead1: 'Представьте: офис переезжает, вы пишете сотрудникам письмо и хотите поставить в него картинку. Обычно просят коротко: «Картинка про переезд офиса». Про письмо, дату и то, как картинка должна выглядеть, модель при этом ничего не знает.',
     lead2: 'Три кнопки ниже взяты из списка выше. Каждая дописывает к запросу одну фразу, а третья ещё прикладывает картинку-образец. Сейчас все выключены, поэтому вы видите ответ на тот самый короткий запрос. Включайте в любом сочетании: всего их восемь, и каждое я отправил модели по-настоящему.',
+    stageAria: 'Планшет с листом постановки: сверху сам запрос, ниже по полоске на каждую добавленную часть, пустые места обведены пунктиром. Наведите на полоску, чтобы узнать часть и добавлена ли она.',
+    play: 'Показать обход',
     addGroup: 'Что добавить к задаче',
     prompt: 'Запрос к модели',
     sampleAlt: 'Образец: плоская геометрическая настольная лампа в синем, жёлтом, красном и чёрном.',
@@ -23,6 +26,8 @@ const T = {
     title: 'Build the brief yourself',
     lead1: 'Imagine your office is moving. You are writing an email to staff and want an image in it. People usually ask briefly: “An image about an office move.” The model then knows nothing about the email, the date, or how the image should look.',
     lead2: 'The three buttons below come from the list above. Each one adds a phrase to the prompt, and the third also attaches a sample image. They are all off now, so you see the answer to that short prompt. Turn them on in any combination: there are eight, and I really sent each one to the model.',
+    stageAria: 'A clipboard with the brief: the prompt itself at the top, below it a slip for each part you add, with dashed outlines where parts are missing. Point at a slip to see the part and whether it is added.',
+    play: 'Play the tour',
     addGroup: 'What to add to the task',
     prompt: 'Prompt to the model',
     sampleAlt: 'Sample: a flat geometric desk lamp in blue, yellow, red, and black.',
@@ -39,6 +44,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 <h3>{T.title}</h3>
 <p class="lead">{T.lead1}</p>
 <p class="lead">{T.lead2}</p>
+<HairlineStage id="brief-stage" aria={T.stageAria} play={T.play} />
 <div class="row" role="group" aria-label={T.addGroup}>
 {BRIEF_PARTS.map((part) => <button class="btn" type="button" aria-pressed="false" data-part={part.id}>{part.label}</button>)}
 </div>

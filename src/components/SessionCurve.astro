@@ -1,4 +1,5 @@
 ---
+import HairlineStage from './HairlineStage.astro';
 import { dataNote } from '../data/freshness.js';
 import { PRICES, compactCurve, money } from '../lib/sim.js';
 import { STRINGS } from '../scripts/strings.js';
@@ -6,6 +7,8 @@ import { STRINGS } from '../scripts/strings.js';
 const { lang } = Astro.props;
 const T = {
   ru: {
+    stageAria: 'Ступени сессии: плита на каждый ход, высота плиты — цена хода, высокая узкая плита — выжимка при сжатии',
+    play: 'Показать обход',
     aria: 'Когда окупается компакт',
     title: 'Кривая сессии: когда окупается /compact',
     lead: 'Компакт стоит денег сразу, а экономит потом. На границе фазы он окупается, перед концом задачи только теряет деньги.',
@@ -21,6 +24,8 @@ const T = {
     turns: 'ходов',
   },
   en: {
+    stageAria: "Session steps: one slab per turn, slab height is the turn's cost, the tall thin slab is the compaction summary",
+    play: 'Play the tour',
     aria: 'When a compact pays off',
     title: 'The session curve: when /compact pays off',
     lead: 'A compact costs money now and saves it later. At a phase boundary it pays off; just before the end of a task it only loses money.',
@@ -44,6 +49,7 @@ const start = compactCurve(START.length, START.at, PRICES['GPT-6.1 Terra']);
 <section class="fig" id="fig-curve" aria-label={T.aria}>
 <h3>{T.title}</h3>
 <p class="lead">{T.lead}</p>
+<HairlineStage id="curve-stage" aria={T.stageAria} play={T.play} />
 <div class="js-only">
 <div class="row">
 <label for="c-length" style="flex:1 1 200px">{T.length} <strong id="c-length-n">{START.length}</strong> {T.turns}

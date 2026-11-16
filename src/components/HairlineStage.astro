@@ -1,0 +1,8 @@
+---
+const { id, aria, play } = Astro.props;
+---
+<div class="hl-plate js-only">
+<span class="hl-read" id={`${id}-read`} aria-live="polite"></span>
+<div id={id} data-hairline role="img" aria-label={aria}></div>
+{play && <button class="btn hl-play" id={`${id}-play`} type="button" aria-pressed="false">{play}</button>}
+</div>

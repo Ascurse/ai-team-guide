@@ -1,5 +1,8 @@
 import { ALL_AUDIENCES_FILTER, ALL_CATEGORIES_FILTER, installCommand } from '../data/pack.js';
 import { T } from './lang.js';
+import { mountFigure } from './figure.js';
+import spec from './figures/shelf.js';
+import { chosenSkills } from '../lib/form-figures.js';
 
 const LABEL_RESET_MS = 2000;
 
@@ -32,6 +35,7 @@ export function initPack() {
   const cartReset = root.querySelector('[data-pack-cart-reset]');
   let audience = ALL_AUDIENCES_FILTER;
   let category = ALL_CATEGORIES_FILTER;
+  const figure = mountFigure('pack-stage', spec, 0);
 
   function applyFilters() {
     const needle = search.value.trim().toLowerCase();
@@ -51,7 +55,8 @@ export function initPack() {
   }
 
   function updateCart() {
-    const ids = picks.filter((pick) => pick.checked).map((pick) => pick.dataset.packPick);
+    const ids = chosenSkills(picks.map((pick) => ({ id: pick.dataset.packPick, checked: pick.checked })));
+    figure.set(ids.length, ids);
     for (const card of cards) card.classList.toggle('is-picked', ids.includes(card.dataset.packId));
     const command = installCommand(ids);
     cartCmd.hidden = !command;

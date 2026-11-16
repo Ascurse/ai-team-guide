@@ -2,11 +2,12 @@ import { animate, inView, scroll, stagger } from 'motion';
 import * as ruCycle from '../data/cycle.js';
 import * as enCycle from '../data/en/cycle.js';
 import { LANG, T } from './lang.js';
+import { mountFigure } from './figure.js';
+import ringSpec from './figures/ring.js';
+import { cycleStation } from '../lib/scheme-figures.js';
 
-const { CYCLE_EDGES, CYCLE_FRAMES, VERDICT_NO, VERDICT_YES } = LANG === 'en' ? enCycle : ruCycle;
+const { CYCLE_FRAMES, CYCLE_NODES, VERDICT_NO, VERDICT_YES } = LANG === 'en' ? enCycle : ruCycle;
 const $ = (id) => document.getElementById(id);
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const DOT_SIZE = 14;
 const SETTLE = { duration: 0.3, ease: [0.16, 1, 0.3, 1] };
 const NODE_ENTER = 0.06;
 const CHIP_ENTER = 0.02;
@@ -18,62 +19,26 @@ const TICK_DURATION = 0.5;
 
 export const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const centerOf = (box, parent) => ({
-  x: box.left - parent.left + box.width / 2,
-  y: box.top - parent.top + box.height / 2,
-});
-
 export function initCycle() {
   if (isCalm()) return;
   const figure = $('fig-cycle');
   const run = $('cy-run');
-  const map = $('cy-map');
-  const lines = $('cy-lines');
-  const dot = $('cy-dot');
-  const nodes = Object.fromEntries([...map.querySelectorAll('[data-node]')].map((el) => [el.dataset.node, el]));
+  const verdicts = { [VERDICT_NO]: run.dataset.no, [VERDICT_YES]: run.dataset.yes };
   let current = -1;
 
   run.hidden = false;
   figure.classList.add('is-live');
-
-  const dotTarget = (id) => {
-    const parent = map.getBoundingClientRect();
-    const box = nodes[id].getBoundingClientRect();
-    return { x: box.left - parent.left + box.width / 2 - DOT_SIZE / 2, y: box.top - parent.top - DOT_SIZE / 2 };
-  };
-
-  function drawLines() {
-    const parent = map.getBoundingClientRect();
-    lines.setAttribute('viewBox', `0 0 ${parent.width} ${parent.height}`);
-    lines.replaceChildren(...CYCLE_EDGES.map(({ from, to, isLoop }) => {
-      const a = centerOf(nodes[from].getBoundingClientRect(), parent);
-      const b = centerOf(nodes[to].getBoundingClientRect(), parent);
-      const line = document.createElementNS(SVG_NS, 'line');
-      Object.entries({ x1: a.x, y1: a.y, x2: b.x, y2: b.y }).forEach(([key, value]) => line.setAttribute(key, value));
-      if (isLoop) line.setAttribute('class', 'loop');
-      return line;
-    }));
-  }
+  const ring = mountFigure('cycle-stage', ringSpec, cycleStation(CYCLE_FRAMES[0]));
 
   function show(index) {
     const frame = CYCLE_FRAMES[index];
-    const isFirstShow = current < 0;
     current = index;
-    Object.values(nodes).forEach((el) => el.classList.remove('is-on', 'is-no', 'is-yes'));
-    const node = nodes[frame.node];
-    node.classList.add('is-on');
-    if (frame.verdict === VERDICT_NO) node.classList.add('is-no');
-    if (frame.verdict === VERDICT_YES) node.classList.add('is-yes');
-    $('cy-count').textContent = T.cycle.step(index + 1, CYCLE_FRAMES.length);
+    ring.set(cycleStation(frame));
+    const stage = CYCLE_NODES.find((node) => node.id === frame.node).name;
+    $('cy-count').textContent = `${T.cycle.step(index + 1, CYCLE_FRAMES.length)} · ${stage}${verdicts[frame.verdict] ?? ''}`;
     $('cy-text').textContent = frame.text;
     animate($('cy-text'), { opacity: [0, 1], y: [6, 0] }, { duration: 0.2 });
-    animate(dot, dotTarget(frame.node), isFirstShow ? { duration: 0 } : SETTLE);
   }
-
-  new ResizeObserver(() => {
-    drawLines();
-    if (current >= 0) animate(dot, dotTarget(CYCLE_FRAMES[current].node), { duration: 0 });
-  }).observe(map);
 
   show(0);
   scroll((progress) => {

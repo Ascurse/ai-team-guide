@@ -3,6 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import * as ruPack from '../data/pack.js';
 import * as enPack from '../data/en/pack.js';
+import HairlineStage from './HairlineStage.astro';
 
 const { lang } = Astro.props;
 const { ALL_AUDIENCES_FILTER, ALL_CATEGORIES_FILTER, PACK_AUDIENCES, PACK_CATEGORIES, PACK_DIR, PACK_INSTALL, PACK_SKILLS, PACK_ZIP } = lang === 'en' ? enPack : ruPack;
@@ -11,6 +12,8 @@ const T = {
     cartEmpty: 'Отметьте карточки «В мой набор», и здесь появится команда установки только их.',
     aria: 'Пак скиллов',
     lead: 'Всё, о чём шла речь в гайде, плюс скиллы, которые я гоняю каждый день. Скачайте целиком или соберите свой набор: отметьте нужные карточки, и команда установки соберётся сама.',
+    stageAria: 'Полка кассет: по кассете на скилл пака, выбранные выдвинуты вперёд',
+    play: 'Показать обход',
     devs: 'Claude Code и Codex',
     sections: 'Разделов',
     readmeStart: 'Внутри README с установкой и ',
@@ -45,6 +48,8 @@ const T = {
     cartEmpty: 'Tick “Add to my set” on the cards, and the install command for just those skills appears here.',
     aria: 'Skill pack',
     lead: 'Everything the guide talks about, plus the skills I run every day. Download the whole set or build your own: tick the cards you need and the install command is assembled for you.',
+    stageAria: 'A shelf of cassettes: one per skill in the pack, the chosen ones pulled out',
+    play: 'Play the tour',
     devs: 'Claude Code and Codex',
     sections: 'Sections',
     readmeStart: 'Inside are a README with install steps and ',
@@ -102,6 +107,7 @@ const countFor = (audience) => PACK_SKILLS.filter((skill) => skill.audience === 
 <section class="fig" id="fig-pack" aria-label={T.aria}>
 <h3>{T.heading(PACK_SKILLS.length)}</h3>
 <p class="lead">{T.lead}</p>
+<HairlineStage id="pack-stage" aria={T.stageAria} play={T.play} />
 
 <div class="pack-download">
   <a class="btn primary pack-zip" href={`${base}/${PACK_ZIP}`} download>{T.download(zipKb)}</a>

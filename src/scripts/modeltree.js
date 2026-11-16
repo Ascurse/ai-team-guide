@@ -5,6 +5,9 @@ import { MAX_SCALE, fmtK, money } from '../lib/sim.js';
 import { browserStorage, contextAt, readState, subscribeState } from '../lib/context-link.js';
 import { LANG, T } from './lang.js';
 import { isCalm } from './motion.js';
+import { mountFigure } from './figure.js';
+import hubSpec from './figures/hub.js';
+import { hubNode } from '../lib/scheme-figures.js';
 
 const { TREE_LANES, TREE_NODES, TREE_STEPS, moveOn } = LANG === 'en' ? enTree : ruTree;
 const S = T.modelTree;
@@ -21,6 +24,7 @@ export function initModelTree() {
   const play = $('mt-play');
   let current = 0;
   let timer = null;
+  const hub = mountFigure('tree-stage', hubSpec, hubNode(TREE_STEPS[0]));
 
   figure.classList.add('is-live');
   $('fig-lanes').classList.add('is-live');
@@ -40,6 +44,7 @@ export function initModelTree() {
     [from, to].forEach((id) => nodes[id].classList.add('is-on'));
     $('mt-count').textContent = S.step(index + 1, TREE_STEPS.length);
     $('mt-text').textContent = TREE_STEPS[index].text;
+    hub.set(hubNode(TREE_STEPS[index]));
     $('mt-who').textContent = whoIs(to);
     $('mt-prev').disabled = index === 0;
     $('mt-next').disabled = index === TREE_STEPS.length - 1;

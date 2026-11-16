@@ -1,6 +1,7 @@
 ---
 import * as ruCycle from '../data/cycle.js';
 import * as enCycle from '../data/en/cycle.js';
+import HairlineStage from './HairlineStage.astro';
 
 const { lang } = Astro.props;
 const { CYCLE_FRAMES, CYCLE_NODES, VERDICT_NO, VERDICT_YES } = lang === 'en' ? enCycle : ruCycle;
@@ -11,6 +12,7 @@ const T = {
     lead: 'Работа идёт по прямой, только пока проверка не скажет «нет». Тогда она возвращается через отладку к исполнению.',
     no: ': нет',
     yes: ': да',
+    stageAria: 'Кольцевой трек со станциями этапов, шар стоит на текущем. После «нет» на проверке шар уходит по внутренней дуге через отладку обратно к исполнению. Наведите на станцию, чтобы поднять её и узнать этап.',
   },
   en: {
     title: 'The task cycle: where it goes back',
@@ -18,6 +20,7 @@ const T = {
     lead: 'Work goes in a straight line only until a check says “no”. Then it goes back through debugging to execution.',
     no: ': no',
     yes: ': yes',
+    stageAria: 'A ring track with a station per stage and a ball on the current one. After a “no” at the check the ball goes along the inner arc through debugging back to execution. Point at a station to raise it and see the stage.',
   },
 }[lang];
 
@@ -27,13 +30,9 @@ const VERDICT_LABEL = { [VERDICT_NO]: T.no, [VERDICT_YES]: T.yes };
 <section class="fig" id="fig-cycle" aria-label={T.aria}>
 <h3>{T.title}</h3>
 <p class="lead">{T.lead}</p>
-<div class="cycle-run" id="cy-run" hidden aria-hidden="true" style={`--frames:${CYCLE_FRAMES.length}`}>
+<div class="cycle-run" id="cy-run" hidden aria-hidden="true" data-no={T.no} data-yes={T.yes} style={`--frames:${CYCLE_FRAMES.length}`}>
 <div class="cycle-pin">
-<div class="cycle-map" id="cy-map">
-<svg id="cy-lines"></svg>
-{CYCLE_NODES.map((node) => <div class="cycle-node" data-node={node.id}>{node.name}</div>)}
-<i class="cycle-dot" id="cy-dot"></i>
-</div>
+<HairlineStage id="cycle-stage" aria={T.stageAria} />
 <div class="cycle-text">
 <div class="cycle-count" id="cy-count"></div>
 <p id="cy-text"></p>

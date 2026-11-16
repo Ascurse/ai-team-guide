@@ -1,4 +1,5 @@
 ---
+import HairlineStage from './HairlineStage.astro';
 import { dataNote } from '../data/freshness.js';
 
 const { lang } = Astro.props;
@@ -7,6 +8,8 @@ const T = {
     aria: 'Симулятор сессии',
     title: 'Симулятор: что происходит с контекстом и кэшем',
     lead: 'Модель ничего не помнит между ходами. На каждом ходу она заново получает всю переписку, поэтому сессия становится тяжелее и дороже. Двигайте ползунок и жмите кнопки.',
+    stageAria: 'Стопка листов на подставке: по листу на ход. Кэшированная часть сжата в плотную пачку, новый лист лежит сверху. Наведите на лист, чтобы узнать, из кэша он или новый.',
+    play: 'Показать обход',
     note: 'Высота столбика показывает цену хода. Красные столбики: ходы без кэша, где всё прочитано по полной цене. Учебная модель: 6K токенов на ход, 1.5K на ответ, кэшированный вход в 10 раз дешевле. Вход длиннее 272K стоит вдвое дороже, поэтому кривая ломается к концу. Цены из таблицы в разделе «Модели в разработке». Настоящая сессия будет отличаться, важна форма кривой.',
     stackAria: 'Заполнение контекста',
     mcp: 'Подключить MCP посреди сессии',
@@ -23,6 +26,8 @@ const T = {
     aria: 'Session simulator',
     title: 'Simulator: what happens to the context and cache',
     lead: 'The model remembers nothing between turns. On each turn it receives the whole conversation again, so the session gets heavier and more expensive. Move the slider and press the buttons.',
+    stageAria: 'A stack of sheets on a stand, one per turn. The cached part is a tight block, the new sheet lies loose on top. Point at a sheet to see whether it is cached or new.',
+    play: 'Play the tour',
     note: 'Bar height shows the cost of a turn. Red bars are turns without cache, where everything was read at full price. A teaching model: 6K tokens per turn, 1.5K per answer, cached input 10 times cheaper. Input over 272K costs twice as much, which is why the curve breaks near the end. Prices come from the table in “Models for development”. A real session will differ; the shape of the curve is what matters.',
     stackAria: 'Context fill',
     mcp: 'Connect MCP mid-session',
@@ -40,6 +45,7 @@ const T = {
 <section class="fig" id="fig-context" aria-label={T.aria}>
 <h3>{T.title}</h3>
 <p class="lead">{T.lead}</p>
+<HairlineStage id="sim-stage" aria={T.stageAria} play={T.play} />
 <div class="row">
 <label for="s-turn" style="flex:1 1 220px">{T.turn} <strong id="s-n">1</strong> {T.of50}
 <input id="s-turn" type="range" min="1" max="50" value="1"></label>

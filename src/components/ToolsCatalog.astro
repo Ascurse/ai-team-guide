@@ -1,6 +1,7 @@
 ---
 import * as ruTools from '../data/tools.js';
 import * as enTools from '../data/en/tools.js';
+import HairlineStage from './HairlineStage.astro';
 
 const { lang } = Astro.props;
 const { ALL_CATEGORIES_FILTER, ALL_TOOLS_FILTER, TOOL_CATEGORIES, TOOL_FILTERS, TOOLS } = lang === 'en' ? enTools : ruTools;
@@ -9,6 +10,8 @@ const T = {
     aria: 'Каталог инструментов',
     title: 'Двадцать один инструмент по четырём категориям',
     lead: 'Порядок внутри разделов ничего не значит, это не рейтинг. Фильтруйте каталог по назначению инструмента и по тому, где он работает.',
+    stageAria: 'Стойка инструментов: по выдвижной полке на раздел каталога, по блоку на инструмент',
+    play: 'Показать обход',
     categoryGroup: 'Категория инструмента',
     whereGroup: 'Где работает инструмент',
     whereTags: 'Где работает',
@@ -27,6 +30,8 @@ const T = {
     aria: 'Tool catalog',
     title: 'Twenty-one tools in four categories',
     lead: 'The order within sections means nothing; this is not a ranking. Filter the catalog by what a tool is for and where it runs.',
+    stageAria: 'A tool rack: one pull-out shelf per catalog section, one block per tool',
+    play: 'Play the tour',
     categoryGroup: 'Tool category',
     whereGroup: 'Where the tool runs',
     whereTags: 'Where it runs',
@@ -55,6 +60,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <section class="fig" id="fig-tools" aria-label={T.aria}>
 <h3>{T.title}</h3>
 <p class="lead">{T.lead}</p>
+<HairlineStage id="tools-stage" aria={T.stageAria} play={T.play} />
 <div class="tool-filters js-only">
   <div class="row" role="group" aria-label={T.categoryGroup}>
     {CATEGORY_FILTERS.map((category) => (

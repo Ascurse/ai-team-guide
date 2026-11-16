@@ -5,6 +5,10 @@ import * as enLadder from '../data/en/ladder.js';
 import { PRICES, compactCurve, money } from '../lib/sim.js';
 import { LANG, T } from './lang.js';
 import { flowDelegation, isCalm, onFirstView } from './motion.js';
+import { mountFigure } from './figure.js';
+import ladderSpec from './figures/ladder.js';
+import deskSpec from './figures/desk.js';
+import stepsSpec from './figures/steps.js';
 
 const { DELEGATION_TASKS, FILE_READS, MAX_PARALLEL, splitReads } = LANG === 'en' ? enDelegation : ruDelegation;
 const { LADDER, effortGainTo, ladderBars } = LANG === 'en' ? enLadder : ruLadder;
@@ -22,9 +26,14 @@ export function initLadder() {
   const stairs = [...document.querySelectorAll('#l-stairs .stair')];
   const metrics = [...document.querySelectorAll('[data-metric]')];
   const levels = [...document.querySelectorAll('[data-level]')];
+  const start = LADDER.findIndex((m) => m.id === stairs.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.id);
+  const figure = mountFigure('ladder-stage', ladderSpec, Math.max(start, 0));
+  const shapeFigure = (metric) => figure.shape(ladderBars(metric).map((bar) => bar.share));
+  shapeFigure('session');
 
   function showMetric(button) {
     press(metrics, button);
+    shapeFigure(button.dataset.metric);
     ladderBars(button.dataset.metric).forEach((bar, i) => {
       stairs[i].querySelector('.stair-value').textContent = bar.label;
       stairs[i].querySelector('i').style.transform = `scaleY(${bar.share && Math.max(bar.share, MIN_STAIR)})`;
@@ -34,6 +43,7 @@ export function initLadder() {
   function showModel(button) {
     press(stairs, button);
     const model = LADDER.find((m) => m.id === button.dataset.id);
+    figure.set(LADDER.indexOf(model));
     const [input, output] = PRICES[model.id];
     $('l-name').textContent = model.name;
     $('l-use').textContent = model.use;
@@ -61,10 +71,12 @@ const chips = (kind, count) => `<i class="k-${kind}"></i>`.repeat(count);
 
 export function initDelegation() {
   const counts = [...document.querySelectorAll('[data-count]')];
+  const figure = mountFigure('deleg-stage', deskSpec, +counts.find((b) => b.getAttribute('aria-pressed') === 'true').dataset.count);
 
   function render(button) {
     press(counts, button);
     const count = +button.dataset.count;
+    figure.set(count);
     const shares = splitReads(count);
     const mainChips = count ? chips('result', count) : chips('read', FILE_READS);
     const subs = shares.map((reads) => `<div class="node node-sub"><strong>${T.delegation.subagent}</strong><div>${T.delegation.subagentRole}</div><div class="chips">${chips('read', reads)}</div></div>`).join('');
@@ -125,12 +137,16 @@ export function initCurve() {
   const length = $('c-length');
   const at = $('c-at');
   const svg = $('c-svg');
+  const figure = mountFigure('curve-stage', stepsSpec, +at.value);
+  figure.setTurns(+length.value);
 
   function render() {
     at.max = +length.value - 1;
     const turns = +length.value;
     const turn = Math.min(+at.value, +at.max);
     at.value = turn;
+    figure.setTurns(turns);
+    figure.set(turn);
     const curve = compactCurve(turns, turn, price);
     $('c-length-n').textContent = turns;
     $('c-at-n').textContent = turn;

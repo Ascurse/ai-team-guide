@@ -2,6 +2,7 @@
 import * as ruTree from '../data/modeltree.js';
 import * as enTree from '../data/en/modeltree.js';
 import { STRINGS } from '../scripts/strings.js';
+import HairlineStage from './HairlineStage.astro';
 import { langBase, pageUrl } from '../lib/pages.mjs';
 
 const { lang } = Astro.props;
@@ -21,6 +22,8 @@ const T = {
     treeAria: 'Схема: кто кому передаёт работу',
     ctxTitle: 'Контекст главной сессии',
     ctxLink: 'Цифры из симулятора контекста',
+    stageAria: 'Главная сессия — низкий блок в середине круглой плиты, от него рельсы к блокам помощников. Ярок узел, которому шаг передаёт работу. Наведите на блок, чтобы приподнять его и узнать, кто это.',
+    play: 'Показать обход',
   },
   en: {
     aria: 'The Claude Code model tree',
@@ -35,6 +38,8 @@ const T = {
     treeAria: 'Diagram: who hands work to whom',
     ctxTitle: 'Main session context',
     ctxLink: 'Numbers from the context simulator',
+    stageAria: 'The main session is a low block in the middle of a round plate, with rails out to the helper blocks. The node the step hands work to is lit. Point at a block to lift it and see who it is.',
+    play: 'Play the tour',
   },
 }[lang];
 
@@ -45,6 +50,7 @@ const byTier = (tier) => TREE_NODES.filter((node) => node.tier === tier);
 <section class="fig" id="fig-modeltree" aria-label={T.aria}>
 <h3>{T.title}</h3>
 <p class="lead">{T.lead}</p>
+<HairlineStage id="tree-stage" aria={T.stageAria} play={T.play} />
 <div class="mt-stage">
 <div class="mt" id="mt-map" role="group" aria-label={T.treeAria}>
 {[0, 1, 2, 3].map((tier) => (

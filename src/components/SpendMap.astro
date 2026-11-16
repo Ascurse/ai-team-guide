@@ -2,15 +2,18 @@
 import { dataNote } from '../data/freshness.js';
 import { MAX_SCALE, PRICES, fmtK, money, spendAt } from '../lib/sim.js';
 import { STRINGS } from '../scripts/strings.js';
+import HairlineStage from './HairlineStage.astro';
 
 const { lang } = Astro.props;
 const T = {
   ru: {
     aria: 'Карта расхода токенов',
     title: 'Карта расхода: на что уходят токены',
-    lead: 'Слева сессия как есть, справа с выбранными приёмами. Включите приём и посмотрите, какой слой усыхает. Сцену можно вращать.',
+    lead: 'Четыре ящика — четыре статьи расхода, толщина ящика равна его доле. Включите приём и посмотрите, какой ящик усыхает. Ниже те же слои двумя башнями: слева сессия как есть, справа с приёмами, сцену можно вращать.',
     note: 'Учебная модель на цене Terra, источники разные и складывать их точно нельзя, важна форма. ~84% токенов сессии агента на выводы инструментов (один источник). −87% на обработке вне контекста (самоотчёт context-mode). Скрытие старых выводов вдвое дешевле (один источник). Четверть схем взята для примера, у каждого своё лишнее.',
     stageAria: 'Две башни контекста: как есть и с приёмами',
+    drawersAria: 'Шкаф из четырёх ящиков: инструкции, схемы, выводы и диалог, толщина ящика — его доля в контексте. Пунктир сверху — высота шкафа без приёмов. Наведите на ящик, чтобы выдвинуть его и узнать долю.',
+    play: 'Показать обход',
     tools: 'Убрать лишние схемы',
     masked: 'Скрывать старые выводы',
     sandbox: 'Обрабатывать вне контекста',
@@ -27,9 +30,11 @@ const T = {
   en: {
     aria: 'Token spending map',
     title: 'Spending map: where the tokens go',
-    lead: 'On the left is the session as is, on the right with the chosen techniques. Turn on a technique and see which layer shrinks. You can rotate the scene.',
+    lead: 'Four drawers are the four spending items, and a drawer is as thick as its share. Turn on a technique and see which drawer shrinks. Below, the same layers stand as two towers: the session as is on the left, with the techniques on the right; you can rotate that scene.',
     note: 'A teaching model at Terra prices. The sources differ and cannot be added up precisely; the shape is what matters. About 84% of an agent session’s tokens go to tool outputs (one source). −87% from processing outside the context (self-reported by context-mode). Hiding old outputs is half the price (one source). A quarter of the schemas is just an example; everyone has different extras.',
     stageAria: 'Two context towers: as is and with techniques',
+    drawersAria: 'A cabinet of four drawers: instructions, schemas, outputs and conversation, each as thick as its share of the context. The dashed outline on top is the height without techniques. Point at a drawer to pull it out and see its share.',
+    play: 'Play the tour',
     tools: 'Remove extra schemas',
     masked: 'Hide old outputs',
     sandbox: 'Process outside the context',
@@ -52,6 +57,7 @@ const flat = (layers) => layers.map((l) => ({ kind: l.kind, width: `${(l.size / 
 <section class="fig" id="fig-spend" aria-label={T.aria}>
 <h3>{T.title}</h3>
 <p class="lead">{T.lead}</p>
+<HairlineStage id="spend-stage" aria={T.drawersAria} play={T.play} />
 <div class="js-only">
 <div class="row">
 <label for="m-turn" style="flex:1 1 220px">{T.turn} <strong id="m-n">{START_TURN}</strong> {T.of50}

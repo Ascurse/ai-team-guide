@@ -1,6 +1,9 @@
 import * as ru from '../data/brief.js';
 import * as en from '../data/en/brief.js';
 import { LANG } from './lang.js';
+import { mountFigure } from './figure.js';
+import spec from './figures/brief.js';
+import { filledCount } from '../lib/form-figures.js';
 
 const { BRIEF_PARTS, BRIEF_RESULTS, briefFile, briefMask } = LANG === 'en' ? en : ru;
 
@@ -11,6 +14,7 @@ export function initBrief() {
   const sample = document.getElementById('brief-sample');
   const msg = document.getElementById('brief-msg');
   const on = {};
+  const figure = mountFigure('brief-stage', spec, 0);
 
   function render() {
     for (const part of BRIEF_PARTS) {
@@ -22,6 +26,7 @@ export function initBrief() {
     result.src = base + briefFile(mask);
     result.alt = BRIEF_RESULTS[mask].alt;
     msg.textContent = BRIEF_RESULTS[mask].note;
+    figure.set(filledCount(mask), mask);
   }
 
   root.addEventListener('click', (event) => {
