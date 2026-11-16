@@ -237,6 +237,45 @@ Compact yourself, with a hint like "keep decisions X, questions Y, files Z": in 
 
 Claude Code memory has four layers: CLAUDE.md, auto memory, `/memory`, subagent memory. When it overflows, it stops working (check against the docs).
 
+### How compaction works
+
+Compaction archives nothing. Claude Code sends the model a separate request, gets a summary of the conversation back and puts that summary in place of the message history. From the next turn on the model sees the summary, not the messages. A conversation that is too short is refused: "Not enough messages to compact".
+
+**What comes back after compaction.** Part of the context lives on disk rather than in the conversation, and Claude Code loads it again:
+
+| What | What happens to it after compaction |
+|---|---|
+| Project-root CLAUDE.md and rules with no path scope | read from disk again |
+| Auto memory | read from disk again |
+| The plan from plan mode | read from disk again |
+| Bodies of invoked skills | come back, capped at 5,000 tokens per skill and 25,000 in total |
+| Files the agent read or edited | up to five are re-read, most recently modified first; a file over 5,000 tokens comes back as a path only |
+| Nested CLAUDE.md files and path-scoped rules | load when the agent enters those folders again |
+| Task list | kept |
+| Whatever hooks added earlier | goes into the summary with everything else |
+
+**What is lost.** Everything that existed only in the conversation: an instruction given once in words, exact command output, the chain of reasoning. Hence the rule: whatever must survive compaction goes into a file or into CLAUDE.md.
+
+**How to steer the summary.** Three ways:
+
+- words after the command: `/compact keep the API changes`;
+- a `# Compact instructions` section in CLAUDE.md;
+- a PreCompact hook: whatever it prints goes into the request as instructions for the summary (up to 10,000 characters).
+
+**When compaction fires on its own.** By default at the model's window limit, and for models with a 1M window at about 967K tokens. The threshold can be lowered: the `/autocompact 500k` command, the `autoCompactWindow` setting, the `--autocompact` flag or the `CLAUDE_CODE_AUTO_COMPACT_WINDOW` variable (100k to 1M, it wins over the others). `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` sets the threshold as a share of the window and cannot raise it above the usual one. Auto-compaction is turned off with `autoCompactEnabled: false` or `DISABLE_AUTO_COMPACT=1`, and the manual command stays available. There is also idle compaction: the `idleCompaction` setting.
+
+**Hooks around compaction.** PreCompact fires before compaction, tells manual from automatic (`manual`, `auto`) and can block it with exit code 2. PostCompact receives the finished summary (`compact_summary`) but can no longer change anything. SessionStart with the `compact` matcher fires after compaction, and its output is added to the new context: this is how you bring back what must not be lost.
+
+**What it costs.** The summary request reads the old history from the cache while the cache is still warm. After compaction the conversation cache is invalidated, the system part stays cached, and the next turn writes the cache again, but for a short history. Hence a conclusion (mine, not from the docs): compact before a break rather than after it, otherwise the retelling of a long history is paid for without the cache.
+
+**What stays on disk.** The session is written to `~/.claude/projects/<project>/<session id>.jsonl`. On `/resume` the messages that went into the summary are not loaded again. Whether they stay in the file after a plain `/compact` the docs do not say directly; the summary itself points to the file with the full conversation (a single observation). Whether `/rewind` can go back to a point before compaction is not in the docs.
+
+**Compact, clear or a partial summary.** `/clear` starts a conversation with empty context and costs nothing: that is for a new task. `/compact` is for when the task is the same and the window is full. In between there is `/rewind` with "Summarize from here" and "Summarize up to here": only part of the conversation goes into the summary.
+
+**In Codex.** `/compact` also replaces earlier turns with a concise summary. The auto-compaction threshold is `model_auto_compact_token_limit`, and your own text for the summary request is `compact_prompt` in the config. What survives compaction in Codex and whether the command takes a hint has not been checked.
+
+Checked against the Claude Code and Codex docs on 2026-11-16. Thresholds and setting names change from version to version.
+
 ## Harness
 
 The agent can skip a rule in the instructions. Everything that must fire every time goes into the harness.

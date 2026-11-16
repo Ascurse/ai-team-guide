@@ -1,6 +1,7 @@
 import * as guideRu from '../content/guide.md';
 import * as guideEn from '../content/guide.en.md';
 import BriefBuilder from '../components/BriefBuilder.astro';
+import CompactFile from '../components/CompactFile.astro';
 import ContextSim from '../components/ContextSim.astro';
 import DelegationTree from '../components/DelegationTree.astro';
 import GuessDemo from '../components/GuessDemo.astro';
@@ -30,6 +31,7 @@ const widgetAnchors = () => [
   { Widget: DelegationTree, before: { ru: /<h3[^>]*>Как это устроено в Codex<\/h3>/g, en: /<h3[^>]*>How it works in Codex<\/h3>/g } },
   { Widget: ModelTree, before: { ru: /<h3[^>]*>Мои правила делегации<\/h3>/g, en: /<h3[^>]*>My delegation rules<\/h3>/g } },
   { Widget: SpendMap, before: { ru: /<p>Что режет расход/g, en: /<p>What cuts spending/g } },
+  { Widget: CompactFile, before: { ru: /<p><strong>Что возвращается после сжатия\.<\/strong>/g, en: /<p><strong>What comes back after compaction\.<\/strong>/g } },
   { Widget: SessionCurve, before: { ru: /<p>Что не сработало или вредит/g, en: /<p>What failed or hurts/g } },
   { Widget: ToolsCatalog, before: { ru: /<h2[^>]*>Мой стек/g, en: /<h2[^>]*>My stack/g } },
   { Widget: SkillPack, before: { ru: /<h2[^>]*>Готовый набор/g, en: /<h2[^>]*>Ready-made pack/g } },

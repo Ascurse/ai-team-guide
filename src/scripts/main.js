@@ -4,6 +4,7 @@ import { initSkill } from './skill.js';
 import { initTools } from './tools.js';
 import { initPack } from './pack.js';
 import { initHero } from './hero.js';
+import { initCardfile } from './cardfile.js';
 import { initCurve, initDelegation, initLadder } from './explainers.js';
 import { initSpend } from './spend.js';
 import { initModelTree } from './modeltree.js';
@@ -23,6 +24,7 @@ const WIDGET_INITS = [
   ['fig-delegation', initDelegation],
   ['fig-modeltree', initModelTree],
   ['fig-curve', initCurve],
+  ['fig-compact', initCardfile],
   ['fig-spend', initSpend],
   ['scene', initHero],
 ];
