@@ -1,7 +1,7 @@
 ---
 import PageToc from '../components/PageToc.astro';
 import { dataNote } from '../data/freshness.js';
-import { langBase, otherLang, pageUrl } from '../lib/pages.mjs';
+import { guideBase, otherLang, pageUrl } from '../lib/pages.mjs';
 import { STRINGS } from '../scripts/strings.js';
 import '../styles/fonts.css';
 import '../styles/tokens.css';
@@ -69,7 +69,7 @@ const { lang, current, pages } = Astro.props;
 const T = TEMPLATE_STRINGS[lang];
 const switchTo = otherLang(lang);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const pagesBase = langBase(base, lang);
+const pagesBase = guideBase(base, lang);
 const [home] = pages;
 const isHome = current === home;
 const stripTags = (html) => html.replace(/<[^>]+>/g, '');
@@ -86,11 +86,11 @@ const description = stripTags(home.summary);
 <meta property="og:title" content={isHome ? plainTitle : `${current.nav} · ${T.siteTitle}`}>
 <meta property="og:description" content={description}>
 <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml">
-{LANGS.map((code) => <link rel="alternate" hreflang={code} href={new URL(pageUrl(langBase(base, code), current.slug), Astro.site).href}>)}
+{LANGS.map((code) => <link rel="alternate" hreflang={code} href={new URL(pageUrl(guideBase(base, code), current.slug), Astro.site).href}>)}
 </head>
 <body>
 <div class="progress" aria-hidden="true"><i id="progress"></i></div>
-<div class="lang-bar"><a class="btn lang-switch" lang={switchTo} hreflang={switchTo} href={pageUrl(langBase(base, switchTo), current.slug)}>{LANG_NAMES[switchTo]}</a></div>
+<div class="lang-bar"><a class="btn lang-switch" lang={switchTo} hreflang={switchTo} href={pageUrl(guideBase(base, switchTo), current.slug)}>{LANG_NAMES[switchTo]}</a></div>
 
 {isHome && (
 <header class="hero">

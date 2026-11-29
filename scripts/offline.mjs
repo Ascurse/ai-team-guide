@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { PAGES } from '../src/lib/pages.mjs';
+import { PAGES, guideBase } from '../src/lib/pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -16,8 +16,8 @@ const PAGER = /<nav class="pager"[\s\S]*?<\/nav>/;
 const CURRENT_TOC_PART = /<div class="toc-part current">[\s\S]*?<\/div><\/div>/;
 const distPath = (url) => join(DIST, url.replace(BASE, ''));
 const BUILDS = [
-  { pageBase: BASE, file: 'ai-team-guide.html' },
-  { pageBase: `${BASE}en/`, file: 'ai-team-guide.en.html' },
+  { pageBase: guideBase(BASE, 'ru'), file: 'ai-team-guide.html' },
+  { pageBase: guideBase(BASE, 'en'), file: 'ai-team-guide.en.html' },
 ];
 
 function inlineAssets(css) {
