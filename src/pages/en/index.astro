@@ -1,0 +1,7 @@
+---
+import RedirectPage from '../../layouts/RedirectPage.astro';
+import { guideBase } from '../../lib/pages.mjs';
+
+const target = guideBase(import.meta.env.BASE_URL.replace(/\/?$/, '/'), 'en');
+---
+<RedirectPage lang="en" target={target} />

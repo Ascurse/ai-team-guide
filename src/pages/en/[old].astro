@@ -1,0 +1,10 @@
+---
+import RedirectPage from '../../layouts/RedirectPage.astro';
+import { OLD_GUIDE_SLUGS, guideBase, pageUrl } from '../../lib/pages.mjs';
+
+export function getStaticPaths() {
+  const base = guideBase(import.meta.env.BASE_URL.replace(/\/?$/, '/'), 'en');
+  return OLD_GUIDE_SLUGS.map((slug) => ({ params: { old: slug }, props: { target: pageUrl(base, slug) } }));
+}
+---
+<RedirectPage lang="en" target={Astro.props.target} />
