@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
+import { POST_TYPES } from './post-types.mjs';
 
-export const POST_TYPES = ['research', 'note', 'measurement'];
+export { POST_TYPES };
 
 // Тег — безопасный сегмент пути и одинаков в обоих языках
 export const TAG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;

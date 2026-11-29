@@ -1,0 +1,9 @@
+---
+import FeedPage from '../../layouts/FeedPage.astro';
+import { tagPaths } from '../../lib/post-paths.js';
+
+export function getStaticPaths() {
+  return tagPaths('ru');
+}
+---
+<FeedPage lang="ru" {...Astro.props} />

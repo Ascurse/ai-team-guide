@@ -8,6 +8,16 @@ main .post-tags{display:flex;flex-wrap:wrap;gap:var(--space-xs);list-style:none;
 main .post-tags li{margin:0}
 .post-tags a{font-family:var(--font-outlier);font-size:var(--text-sm)}
 .post-sources{margin-top:var(--space-2xl);padding-top:var(--space-md);border-top:1px solid var(--color-rule)}
+.feed-head{margin-bottom:var(--space-lg)}
+main .feed-head h1{margin-top:0}
+.feed-filter{display:flex;flex-wrap:wrap;gap:var(--space-xs);margin:0 0 var(--space-md)}
+main .feed-tags{margin:0 0 var(--space-xl)}
+main .post-list{list-style:none;padding:0;margin:0}
+main .post-list > li{margin:0;padding:var(--space-lg) 0;border-top:1px solid var(--color-rule)}
+main .post-list h2{margin:0 0 var(--space-xs);font-size:var(--text-lg)}
+main .post-list .post-summary{margin:0}
+main .post-list .post-tags{margin:var(--space-sm) 0 0}
+main .post-list .post-draft{margin:0;padding:0 var(--space-xs)}
 @media (max-width:900px){
 main.post{padding:var(--space-lg) var(--space-md) var(--space-2xl)}
 }

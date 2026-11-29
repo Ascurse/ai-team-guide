@@ -1,9 +1,10 @@
 import { langBase, otherLang } from './pages.mjs';
-import { POST_TYPES } from './post-schema.mjs';
+import { POST_TYPES } from './post-types.mjs';
 
 const POSTS_SEGMENT = 'posts/';
 const TAGS_SEGMENT = 'tags/';
 const RSS_FILE = 'rss.xml';
+const TYPE_PARAM = 'type';
 
 export const postLang = (id) => id.split('/')[0];
 export const postSlug = (id) => id.split('/').slice(1).join('/');
@@ -54,6 +55,17 @@ export const feedItems = (posts, base, lang) =>
 export const formatDate = (date) => date.toISOString().slice(0, 10);
 
 export function typeFromSearch(search) {
-  const type = new URLSearchParams(search).get('type');
+  const type = new URLSearchParams(search).get(TYPE_PARAM);
   return POST_TYPES.includes(type) ? type : null;
+}
+
+// Повторное нажатие на выбранный тип снимает фильтр; null — кнопка «все»
+export const nextFilterType = (current, pressed) => (pressed === current ? null : pressed);
+
+export function searchWithType(search, type) {
+  const params = new URLSearchParams(search);
+  if (type) params.set(TYPE_PARAM, type);
+  else params.delete(TYPE_PARAM);
+  const query = params.toString();
+  return query ? `?${query}` : '';
 }

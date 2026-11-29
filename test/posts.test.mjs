@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { feedItems, feedUrl, formatDate, postLang, postSlug, postSwitchUrl, postUrl, publishedPosts, rssUrl, tagIndex, tagSwitchUrl, tagUrl, typeFromSearch } from '../src/lib/posts.mjs';
+import { feedItems, feedUrl, formatDate, nextFilterType, postLang, postSlug, postSwitchUrl, postUrl, publishedPosts, rssUrl, searchWithType, tagIndex, tagSwitchUrl, tagUrl, typeFromSearch } from '../src/lib/posts.mjs';
 
 const BASE = '/g/';
 const entry = (id, date, { type = 'note', tags = [], draft = false } = {}) => ({
@@ -82,4 +82,19 @@ test('фильтр по типу берёт из адреса только из�
   assert.equal(typeFromSearch('?type=research'), 'research');
   assert.equal(typeFromSearch('?type=essay'), null);
   assert.equal(typeFromSearch(''), null);
+});
+
+test('нажатие на тип: новый тип выбирается, повторное нажатие и «все» снимают фильтр', () => {
+  assert.equal(nextFilterType(null, 'note'), 'note');
+  assert.equal(nextFilterType('note', 'research'), 'research');
+  assert.equal(nextFilterType('note', 'note'), null);
+  assert.equal(nextFilterType('note', null), null);
+});
+
+test('строка запроса: тип ставится и снимается, прочие параметры остаются', () => {
+  assert.equal(searchWithType('', 'note'), '?type=note');
+  assert.equal(searchWithType('?type=note', 'research'), '?type=research');
+  assert.equal(searchWithType('?a=1&type=note&b=2', null), '?a=1&b=2');
+  assert.equal(searchWithType('?a=1', 'note'), '?a=1&type=note');
+  assert.equal(searchWithType('?type=note', null), '');
 });

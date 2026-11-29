@@ -1,26 +1,15 @@
 ---
 import { render } from 'astro:content';
 import { otherLang } from '../lib/pages.mjs';
+import { POST_STRINGS } from '../lib/post-strings.mjs';
 import { formatDate, postSlug, postUrl, tagUrl } from '../lib/posts.mjs';
 import SiteLayout from './SiteLayout.astro';
 import '../styles/prose.css';
 import '../styles/posts.css';
 
 const TEMPLATE_STRINGS = {
-  ru: {
-    types: { research: 'Исследование', note: 'Заметка', measurement: 'Замер' },
-    draft: 'Черновик',
-    asOf: 'По состоянию на',
-    tags: 'Теги',
-    sources: 'Источники',
-  },
-  en: {
-    types: { research: 'Research', note: 'Note', measurement: 'Measurement' },
-    draft: 'Draft',
-    asOf: 'As of',
-    tags: 'Tags',
-    sources: 'Sources',
-  },
+  ru: { ...POST_STRINGS.ru, asOf: 'По состоянию на', sources: 'Источники' },
+  en: { ...POST_STRINGS.en, asOf: 'As of', sources: 'Sources' },
 };
 
 const { lang, post, switchHref, hasPair } = Astro.props;
