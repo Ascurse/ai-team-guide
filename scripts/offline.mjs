@@ -15,6 +15,7 @@ const ARTICLE = /<article class="page"[^>]*>[\s\S]*?<\/article>/;
 const PAGER = /<nav class="pager"[\s\S]*?<\/nav>/;
 const CURRENT_TOC_PART = /<div class="toc-part current">[\s\S]*?<\/div><\/div>/;
 const SITE_HEADER = /<header class="site-header"[\s\S]*?<\/header>/;
+const SITE_NAV = /<nav class="site-nav"[\s\S]*?<\/nav>/;
 // Записи и проекты живут только на сайте: в офлайн-файл ссылки на них попасть не должны
 const BLOG_LINK = /href="[^"]*\/ai-team-guide\/(?:en\/)?(?:posts|projects)\//;
 const distPath = (url) => join(DIST, url.replace(BASE, ''));
@@ -60,9 +61,10 @@ function mergePages({ pageBase }) {
   const anchors = new Map(pages.map((page) => [page.slug, page.anchor]));
   const pageSlugs = pages.map((page) => page.slug).filter(Boolean).join('|');
   const pageLink = new RegExp(`href="${pageBase}(?:(${pageSlugs})/)?(#[^"]*)?"`, 'g');
-  // Шапка сайта ведёт на онлайн-разделы, в офлайн-файле ей не место
+  // Навигация сайта ведёт на онлайн-разделы, её в офлайн-файле нет; сама шапка остаётся ради ссылки на другой язык
+  const header = extract(home.html, SITE_HEADER, 'главная');
   return home.html
-    .replace(extract(home.html, SITE_HEADER, 'главная'), '')
+    .replace(header, () => header.replace(SITE_NAV, ''))
     .replace(/(<nav class="toc"[^>]*>)[\s\S]*?(<\/nav>)/, (_, open, close) => open + toc + close)
     .replace(/(<div class="toc-list">)[\s\S]*?(<\/div><\/details>)/, (_, open, close) => open + toc + close)
     .replace(ARTICLE, () => pages.map((page) => page.article).join('\n'))

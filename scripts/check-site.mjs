@@ -73,9 +73,13 @@ function checkOffline(name) {
   const html = readFileSync(file, 'utf8');
   const widgets = count(html, WIDGET);
   const blogLinks = count(html, BLOG_LINK);
+  const langLinks = count(html, /class="btn lang-switch"/g);
+  const siteNavs = count(html, /<nav class="site-nav"/g);
   return [
     widgets !== OFFLINE_WIDGETS && `офлайн: ${name}: виджетов ${widgets}, ожидалось ${OFFLINE_WIDGETS}`,
     blogLinks && `офлайн: ${name}: ссылок на /posts/ или /projects/: ${blogLinks}`,
+    langLinks !== 1 && `офлайн: ${name}: ссылок lang-switch ${langLinks}, ожидалась 1`,
+    siteNavs && `офлайн: ${name}: навигации сайта site-nav: ${siteNavs}`,
   ].filter(Boolean);
 }
 
