@@ -3,17 +3,13 @@ import PageToc from '../components/PageToc.astro';
 import { dataNote } from '../data/freshness.js';
 import { guideBase, otherLang, pageUrl } from '../lib/pages.mjs';
 import { STRINGS } from '../scripts/strings.js';
-import '../styles/fonts.css';
-import '../styles/tokens.css';
-import '../styles/base.css';
+import SiteLayout from './SiteLayout.astro';
 import '../styles/guide.css';
 import '../styles/workshop.css';
 import '../styles/hero.css';
 import '../styles/explainers.css';
 
-const REPO_URL = 'https://github.com/Ascurse/ai-team-guide';
 const LANGS = ['ru', 'en'];
-const LANG_NAMES = { ru: 'Русский', en: 'English' };
 const TEMPLATE_STRINGS = {
   ru: {
     siteTitle: 'Как работать с AI',
@@ -37,7 +33,6 @@ const TEMPLATE_STRINGS = {
     reset: 'Сначала',
     contents: 'Содержание',
     pagerAria: 'Соседние страницы',
-    sources: 'Исходники на GitHub',
   },
   en: {
     siteTitle: 'How to Work with AI',
@@ -61,7 +56,6 @@ const TEMPLATE_STRINGS = {
     reset: 'Start over',
     contents: 'Contents',
     pagerAria: 'Neighboring pages',
-    sources: 'Source code on GitHub',
   },
 };
 
@@ -75,22 +69,11 @@ const isHome = current === home;
 const stripTags = (html) => html.replace(/<[^>]+>/g, '');
 const plainTitle = stripTags(home.title);
 const description = stripTags(home.summary);
+const title = isHome ? T.siteTitle : `${current.nav} · ${T.siteTitle}`;
+const alternates = Object.fromEntries(LANGS.map((code) => [code, pageUrl(guideBase(base, code), current.slug)]));
 ---
-<!doctype html>
-<html lang={lang}>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{isHome ? T.siteTitle : `${current.nav} · ${T.siteTitle}`}</title>
-<meta name="description" content={description}>
-<meta property="og:title" content={isHome ? plainTitle : `${current.nav} · ${T.siteTitle}`}>
-<meta property="og:description" content={description}>
-<link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml">
-{LANGS.map((code) => <link rel="alternate" hreflang={code} href={new URL(pageUrl(guideBase(base, code), current.slug), Astro.site).href}>)}
-</head>
-<body>
+<SiteLayout lang={lang} title={title} description={description} ogTitle={isHome ? plainTitle : title} alternates={alternates} switchHref={pageUrl(guideBase(base, switchTo), current.slug)} current="guide">
 <div class="progress" aria-hidden="true"><i id="progress"></i></div>
-<div class="lang-bar"><a class="btn lang-switch" lang={switchTo} hreflang={switchTo} href={pageUrl(guideBase(base, switchTo), current.slug)}>{LANG_NAMES[switchTo]}</a></div>
 
 {isHome && (
 <header class="hero">
@@ -151,7 +134,5 @@ const description = stripTags(home.summary);
 </main>
 </div>
 
-<footer class="site"><a href={REPO_URL}>{T.sources}</a></footer>
 <script src="../scripts/main.js"></script>
-</body>
-</html>
+</SiteLayout>

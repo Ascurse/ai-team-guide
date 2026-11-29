@@ -1,0 +1,48 @@
+---
+import { otherLang } from '../lib/pages.mjs';
+import { siteNav } from '../lib/site.mjs';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/site.css';
+
+const REPO_URL = 'https://github.com/Ascurse/ai-team-guide';
+const LANG_NAMES = { ru: 'Русский', en: 'English' };
+const MIN_NAV_ITEMS = 2;
+const TEMPLATE_STRINGS = {
+  ru: { nav: 'Разделы сайта', sources: 'Исходники на GitHub' },
+  en: { nav: 'Site sections', sources: 'Source code on GitHub' },
+};
+
+const { lang, title, description, ogTitle = title, alternates = {}, switchHref, current } = Astro.props;
+const T = TEMPLATE_STRINGS[lang];
+const switchTo = otherLang(lang);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = siteNav({ base, lang });
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta property="og:title" content={ogTitle}>
+<meta property="og:description" content={description}>
+<link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml">
+{Object.entries(alternates).map(([code, path]) => <link rel="alternate" hreflang={code} href={new URL(path, Astro.site).href}>)}
+<slot name="head" />
+</head>
+<body>
+<header class="site-header">
+  {nav.length >= MIN_NAV_ITEMS && (
+    <nav class="site-nav" aria-label={T.nav}>
+      {nav.map((item) => <a href={item.href} aria-current={item.key === current ? 'page' : undefined}>{item.label}</a>)}
+    </nav>
+  )}
+  <a class="btn lang-switch" lang={switchTo} hreflang={switchTo} href={switchHref}>{LANG_NAMES[switchTo]}</a>
+</header>
+<slot />
+<footer class="site"><a href={REPO_URL}>{T.sources}</a></footer>
+</body>
+</html>

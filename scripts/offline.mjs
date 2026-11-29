@@ -14,6 +14,9 @@ const MIME = { '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/p
 const ARTICLE = /<article class="page"[^>]*>[\s\S]*?<\/article>/;
 const PAGER = /<nav class="pager"[\s\S]*?<\/nav>/;
 const CURRENT_TOC_PART = /<div class="toc-part current">[\s\S]*?<\/div><\/div>/;
+const SITE_HEADER = /<header class="site-header"[\s\S]*?<\/header>/;
+// Записи и проекты живут только на сайте: в офлайн-файл ссылки на них попасть не должны
+const BLOG_LINK = /href="[^"]*\/ai-team-guide\/(?:en\/)?(?:posts|projects)\//;
 const distPath = (url) => join(DIST, url.replace(BASE, ''));
 const BUILDS = [
   { pageBase: guideBase(BASE, 'ru'), file: 'ai-team-guide.html' },
@@ -57,7 +60,9 @@ function mergePages({ pageBase }) {
   const anchors = new Map(pages.map((page) => [page.slug, page.anchor]));
   const pageSlugs = pages.map((page) => page.slug).filter(Boolean).join('|');
   const pageLink = new RegExp(`href="${pageBase}(?:(${pageSlugs})/)?(#[^"]*)?"`, 'g');
+  // Шапка сайта ведёт на онлайн-разделы, в офлайн-файле ей не место
   return home.html
+    .replace(extract(home.html, SITE_HEADER, 'главная'), '')
     .replace(/(<nav class="toc"[^>]*>)[\s\S]*?(<\/nav>)/, (_, open, close) => open + toc + close)
     .replace(/(<div class="toc-list">)[\s\S]*?(<\/div><\/details>)/, (_, open, close) => open + toc + close)
     .replace(ARTICLE, () => pages.map((page) => page.article).join('\n'))
@@ -94,6 +99,7 @@ for (const target of BUILDS) {
   html = html.replace(/href="\/ai-team-guide\//g, `href="${SITE_URL}`);
 
   if (/(src|href)="\/ai-team-guide\//.test(html)) throw new Error('В офлайн-файле осталась внешняя ссылка');
+  if (BLOG_LINK.test(html)) throw new Error('В офлайн-файле осталась ссылка на /posts/ или /projects/');
   const out = join(OUT_DIR, target.file);
   writeFileSync(out, html);
   console.log(`${out}: ${Math.round(html.length / 1024)} KB`);
