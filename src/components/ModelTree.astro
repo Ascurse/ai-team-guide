@@ -2,7 +2,7 @@
 import * as ruTree from '../data/modeltree.js';
 import * as enTree from '../data/en/modeltree.js';
 import { STRINGS } from '../scripts/strings.js';
-import { langBase, pageUrl } from '../lib/pages.mjs';
+import { guideBase, pageUrl } from '../lib/pages.mjs';
 
 const { lang } = Astro.props;
 const { TREE_LANES, TREE_NODES, TREE_STEPS } = lang === 'en' ? enTree : ruTree;
@@ -39,7 +39,7 @@ const T = {
 }[lang];
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const simulatorHref = `${pageUrl(langBase(base, lang), 'everyone')}#fig-context`;
+const simulatorHref = `${pageUrl(guideBase(base, lang), 'everyone')}#fig-context`;
 const byTier = (tier) => TREE_NODES.filter((node) => node.tier === tier);
 ---
 <section class="fig" id="fig-modeltree" aria-label={T.aria}>

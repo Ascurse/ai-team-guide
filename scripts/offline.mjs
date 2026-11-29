@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { PAGES } from '../src/lib/pages.mjs';
+import { PAGES, guideBase } from '../src/lib/pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -14,10 +14,14 @@ const MIME = { '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/p
 const ARTICLE = /<article class="page"[^>]*>[\s\S]*?<\/article>/;
 const PAGER = /<nav class="pager"[\s\S]*?<\/nav>/;
 const CURRENT_TOC_PART = /<div class="toc-part current">[\s\S]*?<\/div><\/div>/;
+const SITE_HEADER = /<header class="site-header"[\s\S]*?<\/header>/;
+const SITE_NAV = /<nav class="site-nav"[\s\S]*?<\/nav>/;
+// Записи и проекты живут только на сайте: в офлайн-файл ссылки на них попасть не должны
+const BLOG_LINK = /href="[^"]*\/ai-team-guide\/(?:en\/)?(?:posts|projects)\//;
 const distPath = (url) => join(DIST, url.replace(BASE, ''));
 const BUILDS = [
-  { pageBase: BASE, file: 'ai-team-guide.html' },
-  { pageBase: `${BASE}en/`, file: 'ai-team-guide.en.html' },
+  { pageBase: guideBase(BASE, 'ru'), file: 'ai-team-guide.html' },
+  { pageBase: guideBase(BASE, 'en'), file: 'ai-team-guide.en.html' },
 ];
 
 function inlineAssets(css) {
@@ -57,7 +61,10 @@ function mergePages({ pageBase }) {
   const anchors = new Map(pages.map((page) => [page.slug, page.anchor]));
   const pageSlugs = pages.map((page) => page.slug).filter(Boolean).join('|');
   const pageLink = new RegExp(`href="${pageBase}(?:(${pageSlugs})/)?(#[^"]*)?"`, 'g');
+  // Навигация сайта ведёт на онлайн-разделы, её в офлайн-файле нет; сама шапка остаётся ради ссылки на другой язык
+  const header = extract(home.html, SITE_HEADER, 'главная');
   return home.html
+    .replace(header, () => header.replace(SITE_NAV, ''))
     .replace(/(<nav class="toc"[^>]*>)[\s\S]*?(<\/nav>)/, (_, open, close) => open + toc + close)
     .replace(/(<div class="toc-list">)[\s\S]*?(<\/div><\/details>)/, (_, open, close) => open + toc + close)
     .replace(ARTICLE, () => pages.map((page) => page.article).join('\n'))
@@ -94,6 +101,7 @@ for (const target of BUILDS) {
   html = html.replace(/href="\/ai-team-guide\//g, `href="${SITE_URL}`);
 
   if (/(src|href)="\/ai-team-guide\//.test(html)) throw new Error('В офлайн-файле осталась внешняя ссылка');
+  if (BLOG_LINK.test(html)) throw new Error('В офлайн-файле осталась ссылка на /posts/ или /projects/');
   const out = join(OUT_DIR, target.file);
   writeFileSync(out, html);
   console.log(`${out}: ${Math.round(html.length / 1024)} KB`);

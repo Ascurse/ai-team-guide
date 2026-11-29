@@ -1,0 +1,22 @@
+---
+const { lang, target } = Astro.props;
+const TEXT = {
+  ru: { title: 'Страница переехала', moved: 'Страница переехала: ' },
+  en: { title: 'This page has moved', moved: 'This page has moved: ' },
+};
+const text = TEXT[lang];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{text.title}</title>
+<script is:inline define:vars={{ target }}>location.replace(target + location.hash);</script>
+<meta http-equiv="refresh" content={`0;url=${target}`}>
+<link rel="canonical" href={target}>
+</head>
+<body>
+<p>{text.moved}<a href={target}>{target}</a></p>
+</body>
+</html>

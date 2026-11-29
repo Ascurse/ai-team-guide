@@ -9,6 +9,8 @@ export const PAGES = [
 ];
 
 const EN_PATH = 'en/';
+export const GUIDE_PATH = 'guides/ai-team/';
+export const OLD_GUIDE_SLUGS = PAGES.map((page) => page.slug).filter(Boolean);
 
 const MAX_REFERENCE_DEPTH = 3;
 const INTRO = /^\s*<h1[^>]*>(.*?)<\/h1>\s*<p>(.*?)<\/p>/s;
@@ -21,6 +23,7 @@ const REFERENCE = {
 
 export const pageUrl = (base, slug) => (slug ? `${base}${slug}/` : base);
 export const langBase = (base, lang) => (lang === 'en' ? `${base}${EN_PATH}` : base);
+export const guideBase = (base, lang) => `${langBase(base, lang)}${GUIDE_PATH}`;
 export const otherLang = (lang) => (lang === 'en' ? 'ru' : 'en');
 
 function groupHeadings(headings) {

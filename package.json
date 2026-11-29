@@ -8,7 +8,8 @@
     "preview": "astro preview",
     "test": "node --test test/*.test.mjs",
     "offline": "node scripts/offline.mjs",
-    "check:en": "node scripts/check-en.mjs"
+    "check:en": "node scripts/check-en.mjs",
+    "check:site": "node scripts/check-site.mjs"
   },
   "dependencies": {
     "astro": "7.4.5",
