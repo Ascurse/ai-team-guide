@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { feedItems, feedUrl, formatDate, postLang, postSlug, postSwitchUrl, postUrl, publishedPosts, rssUrl, tagIndex, tagSwitchUrl, tagUrl, typeFromSearch } from '../src/lib/posts.mjs';
+
+const BASE = '/g/';
+const entry = (id, date, { type = 'note', tags = [], draft = false } = {}) => ({
+  id,
+  data: { title: `Заголовок ${id}`, date: new Date(date), type, tags, summary: `Кратко ${id}`, draft },
+});
+const entries = [
+  entry('ru/a', '2026-11-07', { type: 'research', tags: ['agents'] }),
+  entry('ru/b', '2026-09-18', { type: 'measurement', tags: ['agents', 'local-models'] }),
+  entry('ru/c', '2026-10-01', { tags: ['secret'], draft: true }),
+  entry('en/a', '2026-11-08', { tags: ['agents'] }),
+  entry('en/d', '2026-10-02', { draft: true }),
+];
+
+test('язык и slug берутся из id записи', () => {
+  assert.equal(postLang('en/a'), 'en');
+  assert.equal(postLang('ru/b'), 'ru');
+  assert.equal(postSlug('ru/some-post'), 'some-post');
+});
+
+test('лента языка: только свои, без черновиков, новые сверху', () => {
+  assert.deepEqual(publishedPosts(entries, 'ru').map((p) => p.id), ['ru/a', 'ru/b']);
+  assert.deepEqual(publishedPosts(entries, 'ru', { includeDrafts: true }).map((p) => p.id).sort(), ['ru/a', 'ru/b', 'ru/c']);
+  assert.deepEqual(publishedPosts([], 'ru'), []);
+});
+
+test('при равных датах записи идут по slug', () => {
+  const same = [entry('ru/z', '2026-11-07'), entry('ru/m', '2026-11-07'), entry('ru/x', '2026-11-07')];
+  assert.deepEqual(publishedPosts(same, 'ru').map((p) => p.id), ['ru/m', 'ru/x', 'ru/z']);
+});
+
+test('черновик не попадает ни в теги, ни в RSS; опубликованная запись попадает', () => {
+  const posts = publishedPosts(entries, 'ru');
+  assert.deepEqual([...tagIndex(posts).keys()], ['agents', 'local-models']);
+  const items = feedItems(posts, '/g/', 'ru');
+  assert.deepEqual(items.map((item) => item.link), ['/g/posts/a/', '/g/posts/b/']);
+  assert.equal(items[0].description, entries[0].data.summary);
+  assert.deepEqual(feedItems([], '/g/', 'ru'), []);
+});
+
+test('элемент RSS собран из полей записи', () => {
+  const [item] = feedItems(publishedPosts(entries, 'ru'), BASE, 'ru');
+  assert.deepEqual(item, {
+    title: 'Заголовок ru/a',
+    pubDate: entries[0].data.date,
+    description: 'Кратко ru/a',
+    link: '/g/posts/a/',
+    categories: ['agents'],
+  });
+});
+
+test('индекс тегов: ключи по алфавиту, записи под своим тегом', () => {
+  const index = tagIndex(publishedPosts(entries, 'ru'));
+  assert.deepEqual(index.get('agents').map((p) => p.id), ['ru/a', 'ru/b']);
+  assert.deepEqual(index.get('local-models').map((p) => p.id), ['ru/b']);
+});
+
+test('адреса записей, тегов и RSS в обоих языках', () => {
+  assert.equal(postUrl('/g/', 'en', 'a'), '/g/en/posts/a/');
+  assert.equal(tagUrl('/g/', 'ru', 'agents'), '/g/tags/agents/');
+  assert.equal(rssUrl('/g/', 'en'), '/g/en/rss.xml');
+  assert.equal(feedUrl('/g/', 'ru'), '/g/posts/');
+});
+
+test('переключатель языка: пара, если она опубликована, иначе лента другого языка', () => {
+  assert.equal(postSwitchUrl({ entries, lang: 'ru', slug: 'a', base: '/g/' }), '/g/en/posts/a/');
+  assert.equal(postSwitchUrl({ entries, lang: 'ru', slug: 'b', base: '/g/' }), '/g/en/posts/');
+  assert.equal(postSwitchUrl({ entries, lang: 'en', slug: 'd', base: '/g/' }), '/g/posts/');
+  assert.equal(tagSwitchUrl({ entries, lang: 'ru', tag: 'local-models', base: '/g/' }), '/g/en/posts/');
+  assert.equal(tagSwitchUrl({ entries, lang: 'ru', tag: 'agents', base: '/g/' }), '/g/en/tags/agents/');
+});
+
+test('дата печатается по UTC, а не по часовому поясу машины', () => {
+  assert.equal(formatDate(new Date('2026-11-07')), '2026-11-07');
+  assert.equal(formatDate(new Date('2026-11-07T23:30:00Z')), '2026-11-07');
+});
+
+test('фильтр по типу берёт из адреса только известный тип', () => {
+  assert.equal(typeFromSearch('?type=research'), 'research');
+  assert.equal(typeFromSearch('?type=essay'), null);
+  assert.equal(typeFromSearch(''), null);
+});
