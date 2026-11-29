@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OLD_GUIDE_SLUGS, PAGES, guideBase, langBase, pageUrl } from '../src/lib/pages.mjs';
+import { postUrl } from '../src/lib/posts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -12,6 +13,9 @@ const LANGS = ['ru', 'en'];
 // Компонентов-виджетов 14, но ModelTree выводит два блока: fig-modeltree и fig-lanes
 const OFFLINE_WIDGETS = 15;
 const OFFLINE_FILES = ['ai-team-guide.html', 'ai-team-guide.en.html'];
+// Черновики-канарейки лежат в src/content/posts и не должны попасть в сборку
+const CANARY_SLUG = 'draft-canary';
+const CANARY_TITLES = ['Черновик-канарейка', 'Draft canary'];
 
 const GUIDE_ARTICLE = '<article class="page"';
 const WIDGET = /<section class="fig"/g;
@@ -28,6 +32,13 @@ function htmlFiles(dir) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return htmlFiles(path);
     return entry.name.endsWith('.html') ? [path] : [];
+  });
+}
+
+function allFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    return entry.isDirectory() ? allFiles(path) : [path];
   });
 }
 
@@ -89,6 +100,17 @@ function checkHome() {
     .map((file) => `главная: нет файла ${file.slice(ROOT.length + 1)}`);
 }
 
+function checkDrafts() {
+  const pages = LANGS.map((lang) => postUrl(BASE, lang, CANARY_SLUG))
+    .filter((url) => existsSync(join(DIST, url.slice(BASE.length))))
+    .map((url) => `черновики: ${url}: страница черновика попала в dist`);
+  const mentions = allFiles(DIST).flatMap((file) => {
+    const text = readFileSync(file, 'utf8');
+    return CANARY_TITLES.filter((title) => text.includes(title)).map((title) => `черновики: ${file.slice(DIST.length + 1)}: есть «${title}»`);
+  });
+  return [...pages, ...mentions];
+}
+
 if (!existsSync(DIST)) {
   console.error('нет dist: сначала yarn build && yarn offline');
   process.exit(1);
@@ -100,6 +122,7 @@ const problems = [
   ...checkInternalLinks(),
   ...OFFLINE_FILES.flatMap(checkOffline),
   ...checkHome(),
+  ...checkDrafts(),
 ];
 if (problems.length) {
   const byCategory = Object.entries(Object.groupBy(problems, (problem) => problem.split(':')[0]));
