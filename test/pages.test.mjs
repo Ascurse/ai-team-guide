@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PAGES, buildPages, langBase, linkReferences, otherLang, pageUrl } from '../src/lib/pages.mjs';
+import { OLD_GUIDE_SLUGS, PAGES, buildPages, guideBase, langBase, linkReferences, otherLang, pageUrl } from '../src/lib/pages.mjs';
 
 const BASE = '/g/';
 const Widget = () => 'widget';
@@ -136,4 +136,20 @@ test('в английском название раздела тоже берё�
   assert.ok(second.tail.includes('<a href="#h">') === false);
   assert.ok(second.tail.includes('“Harness”</a>') && second.tail.includes('“Hygiene”</a>'));
   assert.ok(second.tail.includes('<a href="/g/en/dev/">“For developers”</a>'));
+});
+
+test('гайд лежит под guides/ai-team/ в обоих языках', () => {
+  assert.equal(guideBase(BASE, 'ru'), '/g/guides/ai-team/');
+  assert.equal(guideBase(BASE, 'en'), '/g/en/guides/ai-team/');
+  assert.equal(pageUrl(guideBase(BASE, 'ru'), 'dev'), '/g/guides/ai-team/dev/');
+  assert.equal(pageUrl(guideBase(BASE, 'en'), ''), '/g/en/guides/ai-team/');
+});
+
+test('старых адресов шесть, главной среди них нет', () => {
+  assert.deepEqual(OLD_GUIDE_SLUGS, ['everyone', 'dev', 'advanced', 'models', 'tools', 'download']);
+});
+
+test('автоссылки на разделы получают новый адрес через base', () => {
+  const [, second] = buildPages({ html: html.replace('<p>Тело 1</p>', '<p>«Раздел 3»</p>'), headings, base: guideBase(BASE, 'ru'), widgets: [] });
+  assert.ok(second.tail.includes('<a href="/g/guides/ai-team/advanced/#s3">«Раздел 3»</a>'));
 });
