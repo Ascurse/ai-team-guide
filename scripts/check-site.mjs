@@ -3,12 +3,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OLD_GUIDE_SLUGS, PAGES, guideBase, langBase, pageUrl } from '../src/lib/pages.mjs';
-import { postUrl } from '../src/lib/posts.mjs';
+import { postUrl, rssUrl } from '../src/lib/posts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const OFFLINE = join(ROOT, 'dist-offline');
 const BASE = '/ai-team-guide/';
+const SITE_URL = 'https://ascurse.github.io/ai-team-guide/';
 const LANGS = ['ru', 'en'];
 // Компонентов-виджетов 14, но ModelTree выводит два блока: fig-modeltree и fig-lanes
 const OFFLINE_WIDGETS = 15;
@@ -111,6 +112,24 @@ function checkDrafts() {
   return [...pages, ...mentions];
 }
 
+function checkFeed(lang) {
+  const url = rssUrl(BASE, lang);
+  const file = join(DIST, url.slice(BASE.length));
+  if (!existsSync(file)) return [`rss: ${url}: нет файла`];
+  const xml = readFileSync(file, 'utf8');
+  const channelLink = `${SITE_URL}${langBase(BASE, lang).slice(BASE.length)}`;
+  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
+  const itemLinks = items.map((item) => item.match(/<link>([^<]*)<\/link>/)?.[1] ?? '');
+  const channel = xml.replace(/<item>[\s\S]*?<\/item>/g, '');
+  const badLinks = itemLinks.filter((link) => !link.startsWith(SITE_URL) || !resolves(`${BASE}${link.slice(SITE_URL.length)}`));
+  return [
+    !(xml.includes('<rss') && xml.includes('<channel>')) && `rss: ${url}: не RSS, нет <rss или <channel>`,
+    channel.match(/<link>([^<]*)<\/link>/)?.[1] !== channelLink && `rss: ${url}: ссылка канала не ${channelLink}`,
+    ...CANARY_TITLES.filter((title) => xml.includes(title)).map((title) => `rss: ${url}: есть черновик «${title}»`),
+    ...badLinks.map((link) => `rss: ${url}: ссылка записи ${link} не ведёт в dist`),
+  ].filter(Boolean);
+}
+
 if (!existsSync(DIST)) {
   console.error('нет dist: сначала yarn build && yarn offline');
   process.exit(1);
@@ -123,6 +142,7 @@ const problems = [
   ...OFFLINE_FILES.flatMap(checkOffline),
   ...checkHome(),
   ...checkDrafts(),
+  ...LANGS.flatMap(checkFeed),
 ];
 if (problems.length) {
   const byCategory = Object.entries(Object.groupBy(problems, (problem) => problem.split(':')[0]));

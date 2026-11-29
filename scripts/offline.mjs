@@ -92,6 +92,8 @@ for (const target of BUILDS) {
   html = html.replace(/<script type="module"[^>]*>[\s\S]*?<\/script>/g, '');
   html = html.replace(/<link rel="modulepreload"[^>]*>/g, '');
   html = html.replace(/<link rel="icon"[^>]*>/, '');
+  // Лента записей есть только на сайте
+  html = html.replace(/<link rel="alternate" type="application\/rss\+xml"[^>]*>/, '');
   html = html.replace('</body>', () => `<script>${script}</script></body>`);
   // Картинки встраиваются в файл, ссылки на скачивание (архив, SKILL.md) ведут на опубликованный сайт
   html = html.replace(/src="(\/ai-team-guide\/[^"]+)"/g, (_, url) => {
