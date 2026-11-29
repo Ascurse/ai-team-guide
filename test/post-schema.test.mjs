@@ -28,3 +28,10 @@ test('тип, теги, источники и лишние поля провер
   assert.equal(parse({ slug: 'other' }).success, false);
   assert.equal(parse({ title: undefined }).success, false);
 });
+
+test('адрес источника только http или https', () => {
+  const source = (url) => parse({ sources: [{ title: 'Doc', url }] }).success;
+  assert.equal(source('javascript:alert(1)'), false);
+  assert.equal(source('ftp://x'), false);
+  assert.equal(source('https://example.com/a'), true);
+});

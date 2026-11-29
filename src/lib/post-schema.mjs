@@ -5,9 +5,12 @@ export const POST_TYPES = ['research', 'note', 'measurement'];
 // Тег — безопасный сегмент пути и одинаков в обоих языках
 export const TAG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
+// Адрес источника становится href: javascript: и прочие схемы не пропускаем
+const SOURCE_PROTOCOL = /^https?$/;
+
 const sourceSchema = z.strictObject({
   title: z.string().min(1),
-  url: z.url(),
+  url: z.url({ protocol: SOURCE_PROTOCOL }),
 });
 
 export const postSchema = z
