@@ -1,0 +1,27 @@
+import { z } from 'astro/zod';
+
+export const POST_TYPES = ['research', 'note', 'measurement'];
+
+// Тег — безопасный сегмент пути и одинаков в обоих языках
+export const TAG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+
+const sourceSchema = z.strictObject({
+  title: z.string().min(1),
+  url: z.url(),
+});
+
+export const postSchema = z
+  .strictObject({
+    title: z.string().min(1),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    type: z.enum(POST_TYPES),
+    tags: z.array(z.string().regex(TAG_PATTERN)),
+    summary: z.string(),
+    sources: z.array(sourceSchema).optional(),
+    draft: z.boolean().default(false),
+  })
+  .refine((post) => post.draft || post.summary.trim() !== '', {
+    path: ['summary'],
+    message: 'summary обязателен для опубликованной записи',
+  });

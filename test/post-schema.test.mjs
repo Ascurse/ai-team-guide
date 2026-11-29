@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { postSchema } from '../src/lib/post-schema.mjs';
+
+const valid = { title: 'Замер', date: '2026-09-18', type: 'measurement', tags: ['local-models'], summary: 'Что измерили и что вышло.' };
+const parse = (patch) => postSchema.safeParse({ ...valid, ...patch });
+
+test('полная запись проходит, дата становится Date, draft по умолчанию false', () => {
+  const { success, data } = parse({});
+  assert.ok(success);
+  assert.ok(data.date instanceof Date);
+  assert.equal(data.draft, false);
+});
+
+test('опубликованная запись без summary не проходит, черновик проходит', () => {
+  assert.equal(parse({ summary: '' }).success, false);
+  assert.equal(parse({ summary: '   ' }).success, false);
+  assert.equal(parse({ summary: '', draft: true }).success, true);
+});
+
+test('тип, теги, источники и лишние поля проверяются', () => {
+  assert.equal(parse({ type: 'essay' }).success, false);
+  assert.equal(parse({ tags: ['Local Models'] }).success, false);
+  assert.equal(parse({ tags: ['модели'] }).success, false);
+  assert.equal(parse({ tags: [] }).success, true);
+  assert.equal(parse({ sources: [{ title: 'Doc', url: 'not a url' }] }).success, false);
+  assert.equal(parse({ sources: [{ title: 'Doc', url: 'https://example.com/a' }] }).success, true);
+  assert.equal(parse({ slug: 'other' }).success, false);
+  assert.equal(parse({ title: undefined }).success, false);
+});
