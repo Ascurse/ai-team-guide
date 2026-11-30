@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canaryHits } from '../scripts/check-site.mjs';
+import { canaryHits } from '../scripts/lib/canary.mjs';
 
 const TITLE = `Tom & Jerry's <"draft">`;
 

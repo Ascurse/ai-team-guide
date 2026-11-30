@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGS, OLD_GUIDE_SLUGS, PAGES, guideBase, langBase, pageUrl } from '../src/lib/pages.mjs';
 import { postUrl, rssUrl } from '../src/lib/posts.mjs';
+import { canaryHits } from './lib/canary.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -15,7 +16,6 @@ const OFFLINE_WIDGETS = 15;
 const OFFLINE_FILES = ['ai-team-guide.html', 'ai-team-guide.en.html'];
 // Черновики-канарейки лежат в src/content/posts и не должны попасть в сборку
 const CANARY_SLUG = 'draft-canary';
-const CANARY_TITLES = ['Черновик-канарейка', 'Draft canary'];
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -28,15 +28,6 @@ const BLOG_LINK = new RegExp(`\\bhref="[^"]*${escapeRegExp(BASE)}(?:en/)?(?:post
 const distPath = (url) => join(DIST, decodeURIComponent(url.slice(BASE.length)));
 const fileOf = (url) => join(distPath(url), 'index.html');
 const count = (text, pattern) => (text.match(pattern) ?? []).length;
-
-const XML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-// Генераторы экранируют по-разному: кавычки в тексте XML часто остаются как есть, апостроф бывает &apos; или &#39;
-const xmlForms = (title) => {
-  const escape = (pattern) => title.replace(pattern, (char) => XML_ENTITIES[char]);
-  const escaped = escape(/[&<>"]/g);
-  return [title, escape(/[&<>]/g), escaped.replaceAll("'", '&apos;'), escaped.replaceAll("'", '&#39;')];
-};
-export const canaryHits = (text, titles = CANARY_TITLES) => titles.filter((title) => xmlForms(title).some((form) => text.includes(form)));
 
 function htmlFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -139,26 +130,24 @@ function checkFeed(lang) {
   ].filter(Boolean);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (!existsSync(DIST)) {
-    console.error('нет dist: сначала yarn build && yarn offline');
-    process.exit(1);
-  }
-
-  const problems = [
-    ...LANGS.flatMap((lang) => OLD_GUIDE_SLUGS.flatMap((slug) => checkRedirect(lang, slug))),
-    ...LANGS.flatMap((lang) => PAGES.flatMap(({ slug }) => checkGuidePage(lang, slug))),
-    ...checkInternalLinks(),
-    ...OFFLINE_FILES.flatMap(checkOffline),
-    ...checkHome(),
-    ...checkDrafts(),
-    ...LANGS.flatMap(checkFeed),
-  ];
-  if (problems.length) {
-    const byCategory = Object.entries(Object.groupBy(problems, (problem) => problem.split(':')[0]));
-    console.error(problems.join('\n'));
-    console.error(`\ncheck:site не пройдена: проблем ${problems.length} (${byCategory.map(([name, list]) => `${name} ${list.length}`).join(', ')})`);
-    process.exit(1);
-  }
-  console.log('check:site пройдена');
+if (!existsSync(DIST)) {
+  console.error('нет dist: сначала yarn build && yarn offline');
+  process.exit(1);
 }
+
+const problems = [
+  ...LANGS.flatMap((lang) => OLD_GUIDE_SLUGS.flatMap((slug) => checkRedirect(lang, slug))),
+  ...LANGS.flatMap((lang) => PAGES.flatMap(({ slug }) => checkGuidePage(lang, slug))),
+  ...checkInternalLinks(),
+  ...OFFLINE_FILES.flatMap(checkOffline),
+  ...checkHome(),
+  ...checkDrafts(),
+  ...LANGS.flatMap(checkFeed),
+];
+if (problems.length) {
+  const byCategory = Object.entries(Object.groupBy(problems, (problem) => problem.split(':')[0]));
+  console.error(problems.join('\n'));
+  console.error(`\ncheck:site не пройдена: проблем ${problems.length} (${byCategory.map(([name, list]) => `${name} ${list.length}`).join(', ')})`);
+  process.exit(1);
+}
+console.log('check:site пройдена');

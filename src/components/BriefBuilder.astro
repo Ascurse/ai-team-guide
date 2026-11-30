@@ -1,7 +1,6 @@
 ---
 import * as ruBrief from '../data/brief.js';
 import * as enBrief from '../data/en/brief.js';
-import { siteBase } from '../lib/pages.mjs';
 
 const { lang } = Astro.props;
 const { BRIEF_BASE, BRIEF_PARTS, BRIEF_RESULTS, briefFile } = lang === 'en' ? enBrief : ruBrief;
@@ -34,7 +33,7 @@ const T = {
   },
 }[lang];
 
-const base = siteBase();
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <section class="fig" id="fig-brief" aria-label={T.aria} data-base={base}>
 <h3>{T.title}</h3>

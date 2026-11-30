@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { feedItems, feedUrl, formatDate, isFilterEmpty, nextFilterType, postLang, postPair, postSlug, postSwitchUrl, postUrl, publishedPosts, rssUrl, searchWithType, tagIndex, tagPair, tagSwitchUrl, tagUrl, typeFromSearch } from '../src/lib/posts.mjs';
+import { feedItems, feedUrl, formatDate, isFilterEmpty, nextFilterType, postLang, postPair, postSlug, postUrl, publishedPosts, rssUrl, searchWithType, tagIndex, tagPair, tagUrl, typeFromSearch } from '../src/lib/posts.mjs';
 
 const BASE = '/g/';
 const entry = (id, date, { type = 'note', tags = [], draft = false } = {}) => ({
@@ -67,11 +67,11 @@ test('адреса записей, тегов и RSS в обоих языках'
 });
 
 test('переключатель языка: пара, если она опубликована, иначе лента другого языка', () => {
-  assert.equal(postSwitchUrl({ entries, lang: 'ru', slug: 'a', base: BASE }), '/g/en/posts/a/');
-  assert.equal(postSwitchUrl({ entries, lang: 'ru', slug: 'b', base: BASE }), '/g/en/posts/');
-  assert.equal(postSwitchUrl({ entries, lang: 'en', slug: 'd', base: BASE }), '/g/posts/');
-  assert.equal(tagSwitchUrl({ entries, lang: 'ru', tag: 'local-models', base: BASE }), '/g/en/posts/');
-  assert.equal(tagSwitchUrl({ entries, lang: 'ru', tag: 'agents', base: BASE }), '/g/en/tags/agents/');
+  assert.equal(postPair({ entries, lang: 'ru', slug: 'a', base: BASE }).switchHref, '/g/en/posts/a/');
+  assert.equal(postPair({ entries, lang: 'ru', slug: 'b', base: BASE }).switchHref, '/g/en/posts/');
+  assert.equal(postPair({ entries, lang: 'en', slug: 'd', base: BASE }).switchHref, '/g/posts/');
+  assert.equal(tagPair({ entries, lang: 'ru', tag: 'local-models', base: BASE }).switchHref, '/g/en/posts/');
+  assert.equal(tagPair({ entries, lang: 'ru', tag: 'agents', base: BASE }).switchHref, '/g/en/tags/agents/');
   assert.deepEqual(postPair({ entries, lang: 'ru', slug: 'b', base: BASE }), { hasPair: false, switchHref: '/g/en/posts/' });
   assert.deepEqual(tagPair({ entries, lang: 'ru', tag: 'agents', base: BASE }), { hasPair: true, switchHref: '/g/en/tags/agents/' });
 });

@@ -8,17 +8,17 @@ export const TAG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const SOURCE_PROTOCOL = /^https?$/;
 
 const sourceSchema = z.strictObject({
-  title: z.string().min(1),
+  title: z.string().trim().min(1),
   url: z.url({ protocol: SOURCE_PROTOCOL }),
 });
 
 export const postSchema = z
   .strictObject({
-    title: z.string().min(1),
+    title: z.string().trim().min(1),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     type: z.enum(POST_TYPES),
-    tags: z.array(z.string().regex(TAG_PATTERN)),
+    tags: z.array(z.string().regex(TAG_PATTERN)).refine((tags) => new Set(tags).size === tags.length, { message: 'теги повторяются' }),
     summary: z.string(),
     sources: z.array(sourceSchema).optional(),
     draft: z.boolean().default(false),

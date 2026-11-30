@@ -35,3 +35,13 @@ test('адрес источника только http или https', () => {
   assert.equal(source('ftp://x'), false);
   assert.equal(source('https://example.com/a'), true);
 });
+
+test('заголовок из одних пробелов не проходит ни у записи, ни у источника', () => {
+  assert.equal(parse({ title: '   ' }).success, false);
+  assert.equal(parse({ sources: [{ title: '   ', url: 'https://example.com/a' }] }).success, false);
+});
+
+test('повторяющиеся теги не проходят', () => {
+  assert.equal(parse({ tags: ['a', 'a'] }).success, false);
+  assert.equal(parse({ tags: ['a', 'b'] }).success, true);
+});

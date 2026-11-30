@@ -49,9 +49,6 @@ export function tagPair({ entries, lang, tag, base }) {
   return { hasPair, switchHref: hasPair ? tagUrl(base, other, tag) : feedUrl(base, other) };
 }
 
-export const postSwitchUrl = (options) => postPair(options).switchHref;
-export const tagSwitchUrl = (options) => tagPair(options).switchHref;
-
 export const feedItems = (posts, base) =>
   posts.map((post) => ({
     title: post.data.title,
