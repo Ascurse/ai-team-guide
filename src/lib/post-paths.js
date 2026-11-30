@@ -1,11 +1,10 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import { langBase, siteBase } from './pages.mjs';
+import { siteData } from './site.mjs';
 import { feedItems, postPair, postSlug, publishedPosts, tagIndex, tagPair } from './posts.mjs';
 
 const POSTS_COLLECTION = 'posts';
-// Пока у сайта нет своего имени, лента подписана заголовком гайда (как в GuidePage.astro)
-const FEED_TITLES = { ru: 'Как работать с AI', en: 'How to Work with AI' };
 
 // Черновики видны только в yarn dev, в сборку не попадают
 export async function loadPosts(lang) {
@@ -40,9 +39,10 @@ export async function rssResponse(context, lang) {
   const base = siteBase();
   const site = new URL(langBase(base, lang), context.site).href;
   const items = feedItems(await loadPosts(lang), base).map((item) => ({ ...item, link: new URL(item.link, site).href }));
+  const { name, tagline } = siteData(lang);
   return rss({
-    title: FEED_TITLES[lang],
-    description: FEED_TITLES[lang],
+    title: name,
+    description: tagline,
     site,
     items,
     customData: `<language>${lang}</language>`,

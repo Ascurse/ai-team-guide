@@ -2,7 +2,7 @@
 import { otherLang, siteBase } from '../lib/pages.mjs';
 import { loadPosts } from '../lib/post-paths.js';
 import { rssUrl } from '../lib/posts.mjs';
-import { siteNav } from '../lib/site.mjs';
+import { siteData, siteNav } from '../lib/site.mjs';
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
@@ -35,7 +35,7 @@ const nav = siteNav({ base, lang, hasPosts });
 <meta property="og:title" content={ogTitle}>
 <meta property="og:description" content={description}>
 <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml">
-<link rel="alternate" type="application/rss+xml" href={rssUrl(base, lang)}>
+<link rel="alternate" type="application/rss+xml" href={rssUrl(base, lang)} title={siteData(lang).name}>
 {Object.entries(alternates).map(([code, path]) => <link rel="alternate" hreflang={code} href={new URL(path, Astro.site).href}>)}
 <slot name="head" />
 </head>

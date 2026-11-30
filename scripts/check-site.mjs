@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGS, OLD_GUIDE_SLUGS, PAGES, guideBase, langBase, pageUrl } from '../src/lib/pages.mjs';
 import { postUrl, rssUrl } from '../src/lib/posts.mjs';
+import { siteData } from '../src/lib/site.mjs';
 import { canaryHits } from './lib/canary.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -95,6 +96,17 @@ function checkOffline(name) {
   ].filter(Boolean);
 }
 
+const RSS_LINK = /<link\b(?=[^>]*type="application\/rss\+xml")[^>]*>/g;
+
+function checkRssLinkTitles() {
+  return htmlFiles(DIST).flatMap((file) => {
+    const links = readFileSync(file, 'utf8').match(RSS_LINK) ?? [];
+    return links
+      .filter((link) => !/\stitle="[^"]+"/.test(link))
+      .map(() => `rss: ${file.slice(DIST.length + 1)}: у <link rel="alternate" type="application/rss+xml"> нет непустого title`);
+  });
+}
+
 function checkHome() {
   return [join(DIST, 'index.html'), join(DIST, 'en', 'index.html')]
     .filter((file) => !existsSync(file))
@@ -122,7 +134,9 @@ function checkFeed(lang) {
   const itemLinks = items.map((item) => item.match(/<link>([^<]*)<\/link>/)?.[1] ?? '');
   const channel = xml.replace(/<item>[\s\S]*?<\/item>/g, '');
   const badLinks = itemLinks.filter((link) => !link.startsWith(SITE_URL) || !resolves(`${BASE}${link.slice(SITE_URL.length)}`));
+  const feedTitle = channel.match(/<title>([^<]*)<\/title>/)?.[1];
   return [
+    feedTitle !== siteData(lang).name && `rss: ${url}: заголовок канала «${feedTitle}», ожидалось «${siteData(lang).name}»`,
     !(xml.includes('<rss') && xml.includes('<channel>')) && `rss: ${url}: не RSS, нет <rss или <channel>`,
     channel.match(/<link>([^<]*)<\/link>/)?.[1] !== channelLink && `rss: ${url}: ссылка канала не ${channelLink}`,
     ...canaryHits(xml).map((title) => `rss: ${url}: есть черновик «${title}»`),
@@ -143,6 +157,7 @@ const problems = [
   ...checkHome(),
   ...checkDrafts(),
   ...LANGS.flatMap(checkFeed),
+  ...checkRssLinkTitles(),
 ];
 if (problems.length) {
   const byCategory = Object.entries(Object.groupBy(problems, (problem) => problem.split(':')[0]));
