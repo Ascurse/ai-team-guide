@@ -7,7 +7,7 @@ summary: Гайд Anthropic о сворачивании субагентов в 
 sources:
   - title: 'Building agents: When to fold subagents into your main agent loop'
     url: https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop
-draft: true
+draft: false
 ---
 
 22 октября команда Applied AI из Anthropic выпустила гайд по миграции: в нескольких корпоративных внедрениях один агент со скиллами часто оказывался лучше набора субагентов-специалистов по качеству, а нередко ещё и по цене и задержке. Гайд про агентов на Claude Platform, не про Claude Code. Переносится из него одно: критерий, по которому субагент заслуживает своё место.
