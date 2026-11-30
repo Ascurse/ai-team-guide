@@ -15,6 +15,7 @@ const TEXT_FIELDS = {
   modeltree: ['label', 'role', 'text', 'note'],
   skill: ['SKILL_PROMPT_TEMPLATE', 'label', 'inGuide', 'task', 'sample', 'description', 'steps', 'limits', 'note'],
   pack: ['label', 'description', 'note', 'summary', 'trigger'],
+  site: ['name', 'tagline', 'description'],
   tools: ['label', 'description', 'vendor', 'summary', 'purpose', 'feature', 'pros', 'cons', 'when', 'docsLabel'],
 };
 const MODULES = Object.keys(TEXT_FIELDS);
