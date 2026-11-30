@@ -10,7 +10,7 @@ sources:
 draft: true
 ---
 
-Anthropic's Applied AI team published a migration guide on 22 October: across several enterprise deployments, one agent with skills beat a set of specialist subagents on quality, and often on cost and latency as well. The guide is about agents built on Claude Platform, not about Claude Code. What transfers is the test for when a subagent earns its place.
+Anthropic's Applied AI team published a migration guide on 22 October: across several enterprise deployments, one agent with skills frequently did better than a set of specialist subagents on quality, and often on cost and latency as well. The guide is about agents built on Claude Platform, not about Claude Code. What transfers is the test for when a subagent earns its place.
 
 ## What the guide says
 
