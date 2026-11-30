@@ -1,0 +1,7 @@
+---
+import FeedPage from '../../../layouts/FeedPage.astro';
+import { feedProps } from '../../../lib/post-paths.js';
+
+const props = await feedProps('en');
+---
+<FeedPage lang="en" {...props} />

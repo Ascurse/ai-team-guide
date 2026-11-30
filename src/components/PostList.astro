@@ -1,0 +1,28 @@
+---
+import { POST_STRINGS } from '../lib/post-strings.mjs';
+import { formatDate, postSlug, postUrl, tagUrl } from '../lib/posts.mjs';
+
+const { lang, posts, base } = Astro.props;
+const T = POST_STRINGS[lang];
+---
+<ul class="post-list">
+  {posts.map((post) => {
+    const { title, summary, date, type, tags, draft } = post.data;
+    return (
+      <li data-type={type}>
+        <p class="post-meta">
+          <time datetime={formatDate(date)}>{formatDate(date)}</time>
+          <span class="post-type">{T.types[type]}</span>
+          {draft && <span class="post-draft">{T.draft}</span>}
+        </p>
+        <h2><a href={postUrl(base, lang, postSlug(post.id))}>{title}</a></h2>
+        <p class="post-summary">{summary}</p>
+        {tags.length > 0 && (
+          <ul class="post-tags" aria-label={T.tags}>
+            {tags.map((tag) => <li><a href={tagUrl(base, lang, tag)}>{tag}</a></li>)}
+          </ul>
+        )}
+      </li>
+    );
+  })}
+</ul>

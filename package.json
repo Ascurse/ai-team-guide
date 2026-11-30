@@ -12,6 +12,7 @@
     "check:site": "node scripts/check-site.mjs"
   },
   "dependencies": {
+    "@astrojs/rss": "4.0.19",
     "astro": "7.4.5",
     "motion": "^14.9.1",
     "three": "0.187.0"

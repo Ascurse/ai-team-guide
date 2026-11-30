@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OLD_GUIDE_SLUGS, PAGES, buildPages, guideBase, langBase, linkReferences, otherLang, pageUrl } from '../src/lib/pages.mjs';
+import { OLD_GUIDE_SLUGS, PAGES, buildPages, guideBase, langBase, linkReferences, oldGuideRedirects, otherLang, pageUrl } from '../src/lib/pages.mjs';
 
 const BASE = '/g/';
 const Widget = () => 'widget';
@@ -147,6 +147,12 @@ test('гайд лежит под guides/ai-team/ в обоих языках', ()
 
 test('старых адресов шесть, главной среди них нет', () => {
   assert.deepEqual(OLD_GUIDE_SLUGS, ['everyone', 'dev', 'advanced', 'models', 'tools', 'download']);
+});
+
+test('старый адрес ведёт на ту же страницу гайда своего языка', () => {
+  const redirects = oldGuideRedirects(BASE, 'en');
+  assert.equal(redirects.length, OLD_GUIDE_SLUGS.length);
+  assert.deepEqual(redirects[1], { params: { old: 'dev' }, props: { target: '/g/en/guides/ai-team/dev/' } });
 });
 
 test('автоссылки на разделы получают новый адрес через base', () => {

@@ -2,32 +2,45 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OLD_GUIDE_SLUGS, PAGES, guideBase, langBase, pageUrl } from '../src/lib/pages.mjs';
+import { LANGS, OLD_GUIDE_SLUGS, PAGES, guideBase, langBase, pageUrl } from '../src/lib/pages.mjs';
+import { postUrl, rssUrl } from '../src/lib/posts.mjs';
+import { canaryHits } from './lib/canary.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const OFFLINE = join(ROOT, 'dist-offline');
 const BASE = '/ai-team-guide/';
-const LANGS = ['ru', 'en'];
+const SITE_URL = 'https://ascurse.github.io/ai-team-guide/';
 // Компонентов-виджетов 14, но ModelTree выводит два блока: fig-modeltree и fig-lanes
 const OFFLINE_WIDGETS = 15;
 const OFFLINE_FILES = ['ai-team-guide.html', 'ai-team-guide.en.html'];
+// Черновики-канарейки лежат в src/content/posts и не должны попасть в сборку
+const CANARY_SLUG = 'draft-canary';
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const GUIDE_ARTICLE = '<article class="page"';
 const WIDGET = /<section class="fig"/g;
-const LOCAL_LINK = /\b(?:href|src)="(\/ai-team-guide\/[^"]*)"/g;
+const LOCAL_LINK = new RegExp(`\\b(?:href|src)="(${escapeRegExp(BASE)}[^"]*)"`, 'g');
 // В офлайн-файле ссылки на сайт переписаны в абсолютные https://…/ai-team-guide/…
-const BLOG_LINK = /\bhref="[^"]*\/ai-team-guide\/(?:en\/)?(?:posts|projects)\/[^"]*"/g;
+const BLOG_LINK = new RegExp(`\\bhref="[^"]*${escapeRegExp(BASE)}(?:en/)?(?:posts|projects)/[^"]*"`, 'g');
 
-const fileOf = (url) => join(DIST, decodeURIComponent(url.slice(BASE.length)), 'index.html');
+const distPath = (url) => join(DIST, decodeURIComponent(url.slice(BASE.length)));
+const fileOf = (url) => join(distPath(url), 'index.html');
 const count = (text, pattern) => (text.match(pattern) ?? []).length;
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function htmlFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return htmlFiles(path);
     return entry.name.endsWith('.html') ? [path] : [];
+  });
+}
+
+function allFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    return entry.isDirectory() ? allFiles(path) : [path];
   });
 }
 
@@ -54,8 +67,7 @@ function checkGuidePage(lang, slug) {
 }
 
 function resolves(url) {
-  const path = decodeURIComponent(url.split(/[#?]/)[0].slice(BASE.length));
-  const direct = join(DIST, path);
+  const direct = distPath(url.split(/[#?]/)[0]);
   return (existsSync(direct) && statSync(direct).isFile()) || existsSync(join(direct, 'index.html'));
 }
 
@@ -89,6 +101,35 @@ function checkHome() {
     .map((file) => `главная: нет файла ${file.slice(ROOT.length + 1)}`);
 }
 
+function checkDrafts() {
+  const pages = LANGS.map((lang) => postUrl(BASE, lang, CANARY_SLUG))
+    .filter((url) => existsSync(distPath(url)))
+    .map((url) => `черновики: ${url}: страница черновика попала в dist`);
+  const mentions = allFiles(DIST).flatMap((file) => {
+    const text = readFileSync(file, 'utf8');
+    return canaryHits(text).map((title) => `черновики: ${file.slice(DIST.length + 1)}: есть «${title}»`);
+  });
+  return [...pages, ...mentions];
+}
+
+function checkFeed(lang) {
+  const url = rssUrl(BASE, lang);
+  const file = distPath(url);
+  if (!existsSync(file)) return [`rss: ${url}: нет файла`];
+  const xml = readFileSync(file, 'utf8');
+  const channelLink = `${SITE_URL}${langBase(BASE, lang).slice(BASE.length)}`;
+  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
+  const itemLinks = items.map((item) => item.match(/<link>([^<]*)<\/link>/)?.[1] ?? '');
+  const channel = xml.replace(/<item>[\s\S]*?<\/item>/g, '');
+  const badLinks = itemLinks.filter((link) => !link.startsWith(SITE_URL) || !resolves(`${BASE}${link.slice(SITE_URL.length)}`));
+  return [
+    !(xml.includes('<rss') && xml.includes('<channel>')) && `rss: ${url}: не RSS, нет <rss или <channel>`,
+    channel.match(/<link>([^<]*)<\/link>/)?.[1] !== channelLink && `rss: ${url}: ссылка канала не ${channelLink}`,
+    ...canaryHits(xml).map((title) => `rss: ${url}: есть черновик «${title}»`),
+    ...badLinks.map((link) => `rss: ${url}: ссылка записи ${link} не ведёт в dist`),
+  ].filter(Boolean);
+}
+
 if (!existsSync(DIST)) {
   console.error('нет dist: сначала yarn build && yarn offline');
   process.exit(1);
@@ -100,6 +141,8 @@ const problems = [
   ...checkInternalLinks(),
   ...OFFLINE_FILES.flatMap(checkOffline),
   ...checkHome(),
+  ...checkDrafts(),
+  ...LANGS.flatMap(checkFeed),
 ];
 if (problems.length) {
   const byCategory = Object.entries(Object.groupBy(problems, (problem) => problem.split(':')[0]));

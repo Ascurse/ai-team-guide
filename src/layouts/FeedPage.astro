@@ -1,0 +1,74 @@
+---
+import PostList from '../components/PostList.astro';
+import { otherLang, siteBase } from '../lib/pages.mjs';
+import { POST_STRINGS } from '../lib/post-strings.mjs';
+import { POST_TYPES } from '../lib/post-types.mjs';
+import { feedUrl, tagIndex, tagUrl } from '../lib/posts.mjs';
+import SiteLayout from './SiteLayout.astro';
+import '../styles/prose.css';
+import '../styles/posts.css';
+
+const TEMPLATE_STRINGS = {
+  ru: {
+    ...POST_STRINGS.ru,
+    feed: 'Записи',
+    description: 'Записи: исследования, заметки и замеры.',
+    tagHeading: 'Тег:',
+    tagDescription: 'Записи с тегом',
+    backToFeed: 'Все записи',
+    filter: 'Тип записи',
+    all: 'Все',
+    empty: 'Записей пока нет.',
+  },
+  en: {
+    ...POST_STRINGS.en,
+    feed: 'Posts',
+    description: 'Posts: research, notes and measurements.',
+    tagHeading: 'Tag:',
+    tagDescription: 'Posts tagged',
+    backToFeed: 'All posts',
+    filter: 'Post type',
+    all: 'All',
+    empty: 'No posts yet.',
+  },
+};
+
+// hasPair — у другого языка есть опубликованная запись с этим тегом
+const { lang, posts, tag, switchHref, hasPair = false } = Astro.props;
+const T = TEMPLATE_STRINGS[lang];
+const base = siteBase();
+const switchTo = otherLang(lang);
+const isTagPage = Boolean(tag);
+const hasPosts = posts.length > 0;
+const title = isTagPage ? `${T.tagHeading} ${tag}` : T.feed;
+const description = isTagPage ? `${T.tagDescription} ${tag}.` : T.description;
+const alternates = isTagPage
+  ? { [lang]: tagUrl(base, lang, tag), ...(hasPair ? { [switchTo]: tagUrl(base, switchTo, tag) } : {}) }
+  : { [lang]: feedUrl(base, lang), [switchTo]: feedUrl(base, switchTo) };
+const feedTags = [...tagIndex(posts).keys()];
+---
+<SiteLayout lang={lang} title={title} description={description} alternates={alternates} switchHref={switchHref} current="posts">
+<main class="post">
+  <article class="page">
+    <header class="feed-head">
+      <h1>{title}</h1>
+      {isTagPage && <p><a href={feedUrl(base, lang)}>{T.backToFeed}</a></p>}
+    </header>
+    {!hasPosts && <p class="feed-empty">{T.empty}</p>}
+    {hasPosts && !isTagPage && (
+      <div class="feed-filter" role="group" aria-label={T.filter} hidden>
+        <button type="button" class="btn" aria-pressed="true">{T.all}</button>
+        {POST_TYPES.map((type) => <button type="button" class="btn" data-type={type} aria-pressed="false">{T.types[type]}</button>)}
+      </div>
+    )}
+    {hasPosts && !isTagPage && feedTags.length > 0 && (
+      <ul class="post-tags feed-tags" aria-label={T.tags}>
+        {feedTags.map((name) => <li><a href={tagUrl(base, lang, name)}>{name}</a></li>)}
+      </ul>
+    )}
+    {hasPosts && <PostList lang={lang} posts={posts} base={base} />}
+    {hasPosts && !isTagPage && <p class="feed-empty-type" hidden>{T.emptyType}</p>}
+  </article>
+</main>
+<script src="../scripts/feed-filter.js"></script>
+</SiteLayout>

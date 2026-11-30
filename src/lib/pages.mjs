@@ -8,6 +8,7 @@ export const PAGES = [
   { slug: 'download', nav: { ru: 'Скачать', en: 'Download' } },
 ];
 
+export const LANGS = ['ru', 'en'];
 const EN_PATH = 'en/';
 export const GUIDE_PATH = 'guides/ai-team/';
 export const OLD_GUIDE_SLUGS = PAGES.map((page) => page.slug).filter(Boolean);
@@ -25,6 +26,11 @@ export const pageUrl = (base, slug) => (slug ? `${base}${slug}/` : base);
 export const langBase = (base, lang) => (lang === 'en' ? `${base}${EN_PATH}` : base);
 export const guideBase = (base, lang) => `${langBase(base, lang)}${GUIDE_PATH}`;
 export const otherLang = (lang) => (lang === 'en' ? 'ru' : 'en');
+// Функция, а не константа: модуль импортируют тесты и scripts/, где import.meta.env нет
+export const siteBase = () => import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+export const oldGuideRedirects = (base, lang) =>
+  OLD_GUIDE_SLUGS.map((slug) => ({ params: { old: slug }, props: { target: pageUrl(guideBase(base, lang), slug) } }));
 
 function groupHeadings(headings) {
   const groups = [];

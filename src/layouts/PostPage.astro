@@ -1,0 +1,55 @@
+---
+import { render } from 'astro:content';
+import { otherLang, siteBase } from '../lib/pages.mjs';
+import { POST_STRINGS } from '../lib/post-strings.mjs';
+import { formatDate, postSlug, postUrl, tagUrl } from '../lib/posts.mjs';
+import SiteLayout from './SiteLayout.astro';
+import '../styles/prose.css';
+import '../styles/posts.css';
+
+const TEMPLATE_STRINGS = {
+  ru: { ...POST_STRINGS.ru, asOf: 'По состоянию на', sources: 'Источники' },
+  en: { ...POST_STRINGS.en, asOf: 'As of', sources: 'Sources' },
+};
+
+const { lang, post, switchHref, hasPair } = Astro.props;
+const T = TEMPLATE_STRINGS[lang];
+const { title, summary, date, updated, type, tags, sources, draft } = post.data;
+const base = siteBase();
+const slug = postSlug(post.id);
+const switchTo = otherLang(lang);
+const alternates = {
+  [lang]: postUrl(base, lang, slug),
+  ...(hasPair ? { [switchTo]: postUrl(base, switchTo, slug) } : {}),
+};
+const { Content } = await render(post);
+---
+<SiteLayout lang={lang} title={title} description={summary} alternates={alternates} switchHref={switchHref} current="posts">
+<main class="post">
+  <article class="page">
+    <header class="post-head">
+      {draft && <p class="post-draft">{T.draft}</p>}
+      <h1>{title}</h1>
+      <p class="post-meta">
+        <time datetime={formatDate(date)}>{formatDate(date)}</time>
+        <span class="post-type">{T.types[type]}</span>
+      </p>
+      {updated && <p class="post-meta">{T.asOf} <time datetime={formatDate(updated)}>{formatDate(updated)}</time></p>}
+      {tags.length > 0 && (
+        <ul class="post-tags" aria-label={T.tags}>
+          {tags.map((tag) => <li><a href={tagUrl(base, lang, tag)}>{tag}</a></li>)}
+        </ul>
+      )}
+    </header>
+    <Content />
+    {sources?.length > 0 && (
+      <section class="post-sources">
+        <h2>{T.sources}</h2>
+        <ul>
+          {sources.map((source) => <li><a href={source.url}>{source.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+  </article>
+</main>
+</SiteLayout>

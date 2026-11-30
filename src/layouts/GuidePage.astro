@@ -1,15 +1,15 @@
 ---
 import PageToc from '../components/PageToc.astro';
 import { dataNote } from '../data/freshness.js';
-import { guideBase, otherLang, pageUrl } from '../lib/pages.mjs';
+import { LANGS, guideBase, pageUrl, siteBase } from '../lib/pages.mjs';
 import { STRINGS } from '../scripts/strings.js';
 import SiteLayout from './SiteLayout.astro';
+import '../styles/prose.css';
 import '../styles/guide.css';
 import '../styles/workshop.css';
 import '../styles/hero.css';
 import '../styles/explainers.css';
 
-const LANGS = ['ru', 'en'];
 const TEMPLATE_STRINGS = {
   ru: {
     siteTitle: 'Как работать с AI',
@@ -61,8 +61,7 @@ const TEMPLATE_STRINGS = {
 
 const { lang, current, pages } = Astro.props;
 const T = TEMPLATE_STRINGS[lang];
-const switchTo = otherLang(lang);
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const base = siteBase();
 const pagesBase = guideBase(base, lang);
 const [home] = pages;
 const isHome = current === home;
@@ -72,7 +71,7 @@ const description = stripTags(home.summary);
 const title = isHome ? T.siteTitle : `${current.nav} · ${T.siteTitle}`;
 const alternates = Object.fromEntries(LANGS.map((code) => [code, pageUrl(guideBase(base, code), current.slug)]));
 ---
-<SiteLayout lang={lang} title={title} description={description} ogTitle={isHome ? plainTitle : title} alternates={alternates} switchHref={pageUrl(guideBase(base, switchTo), current.slug)} current="guide">
+<SiteLayout lang={lang} title={title} description={description} ogTitle={isHome ? plainTitle : title} alternates={alternates} current="guide">
 <div class="progress" aria-hidden="true"><i id="progress"></i></div>
 
 {isHome && (
