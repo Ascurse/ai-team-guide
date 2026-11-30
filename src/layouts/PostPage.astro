@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import { otherLang } from '../lib/pages.mjs';
+import { otherLang, siteBase } from '../lib/pages.mjs';
 import { POST_STRINGS } from '../lib/post-strings.mjs';
 import { formatDate, postSlug, postUrl, tagUrl } from '../lib/posts.mjs';
 import SiteLayout from './SiteLayout.astro';
@@ -15,7 +15,7 @@ const TEMPLATE_STRINGS = {
 const { lang, post, switchHref, hasPair } = Astro.props;
 const T = TEMPLATE_STRINGS[lang];
 const { title, summary, date, updated, type, tags, sources, draft } = post.data;
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const base = siteBase();
 const slug = postSlug(post.id);
 const switchTo = otherLang(lang);
 const alternates = {

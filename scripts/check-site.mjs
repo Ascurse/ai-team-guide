@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OLD_GUIDE_SLUGS, PAGES, guideBase, langBase, pageUrl } from '../src/lib/pages.mjs';
+import { LANGS, OLD_GUIDE_SLUGS, PAGES, guideBase, langBase, pageUrl } from '../src/lib/pages.mjs';
 import { postUrl, rssUrl } from '../src/lib/posts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -10,7 +10,6 @@ const DIST = join(ROOT, 'dist');
 const OFFLINE = join(ROOT, 'dist-offline');
 const BASE = '/ai-team-guide/';
 const SITE_URL = 'https://ascurse.github.io/ai-team-guide/';
-const LANGS = ['ru', 'en'];
 // Компонентов-виджетов 14, но ModelTree выводит два блока: fig-modeltree и fig-lanes
 const OFFLINE_WIDGETS = 15;
 const OFFLINE_FILES = ['ai-team-guide.html', 'ai-team-guide.en.html'];
@@ -18,15 +17,26 @@ const OFFLINE_FILES = ['ai-team-guide.html', 'ai-team-guide.en.html'];
 const CANARY_SLUG = 'draft-canary';
 const CANARY_TITLES = ['Черновик-канарейка', 'Draft canary'];
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const GUIDE_ARTICLE = '<article class="page"';
 const WIDGET = /<section class="fig"/g;
-const LOCAL_LINK = /\b(?:href|src)="(\/ai-team-guide\/[^"]*)"/g;
+const LOCAL_LINK = new RegExp(`\\b(?:href|src)="(${escapeRegExp(BASE)}[^"]*)"`, 'g');
 // В офлайн-файле ссылки на сайт переписаны в абсолютные https://…/ai-team-guide/…
-const BLOG_LINK = /\bhref="[^"]*\/ai-team-guide\/(?:en\/)?(?:posts|projects)\/[^"]*"/g;
+const BLOG_LINK = new RegExp(`\\bhref="[^"]*${escapeRegExp(BASE)}(?:en/)?(?:posts|projects)/[^"]*"`, 'g');
 
-const fileOf = (url) => join(DIST, decodeURIComponent(url.slice(BASE.length)), 'index.html');
+const distPath = (url) => join(DIST, decodeURIComponent(url.slice(BASE.length)));
+const fileOf = (url) => join(distPath(url), 'index.html');
 const count = (text, pattern) => (text.match(pattern) ?? []).length;
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const XML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+// Генераторы экранируют по-разному: кавычки в тексте XML часто остаются как есть, апостроф бывает &apos; или &#39;
+const xmlForms = (title) => {
+  const escape = (pattern) => title.replace(pattern, (char) => XML_ENTITIES[char]);
+  const escaped = escape(/[&<>"]/g);
+  return [title, escape(/[&<>]/g), escaped.replaceAll("'", '&apos;'), escaped.replaceAll("'", '&#39;')];
+};
+export const canaryHits = (text, titles = CANARY_TITLES) => titles.filter((title) => xmlForms(title).some((form) => text.includes(form)));
 
 function htmlFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -66,8 +76,7 @@ function checkGuidePage(lang, slug) {
 }
 
 function resolves(url) {
-  const path = decodeURIComponent(url.split(/[#?]/)[0].slice(BASE.length));
-  const direct = join(DIST, path);
+  const direct = distPath(url.split(/[#?]/)[0]);
   return (existsSync(direct) && statSync(direct).isFile()) || existsSync(join(direct, 'index.html'));
 }
 
@@ -103,18 +112,18 @@ function checkHome() {
 
 function checkDrafts() {
   const pages = LANGS.map((lang) => postUrl(BASE, lang, CANARY_SLUG))
-    .filter((url) => existsSync(join(DIST, url.slice(BASE.length))))
+    .filter((url) => existsSync(distPath(url)))
     .map((url) => `черновики: ${url}: страница черновика попала в dist`);
   const mentions = allFiles(DIST).flatMap((file) => {
     const text = readFileSync(file, 'utf8');
-    return CANARY_TITLES.filter((title) => text.includes(title)).map((title) => `черновики: ${file.slice(DIST.length + 1)}: есть «${title}»`);
+    return canaryHits(text).map((title) => `черновики: ${file.slice(DIST.length + 1)}: есть «${title}»`);
   });
   return [...pages, ...mentions];
 }
 
 function checkFeed(lang) {
   const url = rssUrl(BASE, lang);
-  const file = join(DIST, url.slice(BASE.length));
+  const file = distPath(url);
   if (!existsSync(file)) return [`rss: ${url}: нет файла`];
   const xml = readFileSync(file, 'utf8');
   const channelLink = `${SITE_URL}${langBase(BASE, lang).slice(BASE.length)}`;
@@ -125,29 +134,31 @@ function checkFeed(lang) {
   return [
     !(xml.includes('<rss') && xml.includes('<channel>')) && `rss: ${url}: не RSS, нет <rss или <channel>`,
     channel.match(/<link>([^<]*)<\/link>/)?.[1] !== channelLink && `rss: ${url}: ссылка канала не ${channelLink}`,
-    ...CANARY_TITLES.filter((title) => xml.includes(title)).map((title) => `rss: ${url}: есть черновик «${title}»`),
+    ...canaryHits(xml).map((title) => `rss: ${url}: есть черновик «${title}»`),
     ...badLinks.map((link) => `rss: ${url}: ссылка записи ${link} не ведёт в dist`),
   ].filter(Boolean);
 }
 
-if (!existsSync(DIST)) {
-  console.error('нет dist: сначала yarn build && yarn offline');
-  process.exit(1);
-}
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (!existsSync(DIST)) {
+    console.error('нет dist: сначала yarn build && yarn offline');
+    process.exit(1);
+  }
 
-const problems = [
-  ...LANGS.flatMap((lang) => OLD_GUIDE_SLUGS.flatMap((slug) => checkRedirect(lang, slug))),
-  ...LANGS.flatMap((lang) => PAGES.flatMap(({ slug }) => checkGuidePage(lang, slug))),
-  ...checkInternalLinks(),
-  ...OFFLINE_FILES.flatMap(checkOffline),
-  ...checkHome(),
-  ...checkDrafts(),
-  ...LANGS.flatMap(checkFeed),
-];
-if (problems.length) {
-  const byCategory = Object.entries(Object.groupBy(problems, (problem) => problem.split(':')[0]));
-  console.error(problems.join('\n'));
-  console.error(`\ncheck:site не пройдена: проблем ${problems.length} (${byCategory.map(([name, list]) => `${name} ${list.length}`).join(', ')})`);
-  process.exit(1);
+  const problems = [
+    ...LANGS.flatMap((lang) => OLD_GUIDE_SLUGS.flatMap((slug) => checkRedirect(lang, slug))),
+    ...LANGS.flatMap((lang) => PAGES.flatMap(({ slug }) => checkGuidePage(lang, slug))),
+    ...checkInternalLinks(),
+    ...OFFLINE_FILES.flatMap(checkOffline),
+    ...checkHome(),
+    ...checkDrafts(),
+    ...LANGS.flatMap(checkFeed),
+  ];
+  if (problems.length) {
+    const byCategory = Object.entries(Object.groupBy(problems, (problem) => problem.split(':')[0]));
+    console.error(problems.join('\n'));
+    console.error(`\ncheck:site не пройдена: проблем ${problems.length} (${byCategory.map(([name, list]) => `${name} ${list.length}`).join(', ')})`);
+    process.exit(1);
+  }
+  console.log('check:site пройдена');
 }
-console.log('check:site пройдена');

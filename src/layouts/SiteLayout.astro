@@ -1,5 +1,5 @@
 ---
-import { otherLang } from '../lib/pages.mjs';
+import { otherLang, siteBase } from '../lib/pages.mjs';
 import { loadPosts } from '../lib/post-paths.js';
 import { rssUrl } from '../lib/posts.mjs';
 import { siteNav } from '../lib/site.mjs';
@@ -19,7 +19,9 @@ const TEMPLATE_STRINGS = {
 const { lang, title, description, ogTitle = title, alternates = {}, switchHref, current } = Astro.props;
 const T = TEMPLATE_STRINGS[lang];
 const switchTo = otherLang(lang);
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Без своего адреса переключатель ведёт на пару из alternates
+const langHref = switchHref ?? alternates[switchTo];
+const base = siteBase();
 const hasPosts = (await loadPosts(lang)).length > 0;
 const nav = siteNav({ base, lang, hasPosts });
 ---
@@ -44,7 +46,7 @@ const nav = siteNav({ base, lang, hasPosts });
       {nav.map((item) => <a href={item.href} aria-current={item.key === current ? 'page' : undefined}>{item.label}</a>)}
     </nav>
   )}
-  <a class="btn lang-switch" lang={switchTo} hreflang={switchTo} href={switchHref}>{LANG_NAMES[switchTo]}</a>
+  <a class="btn lang-switch" lang={switchTo} hreflang={switchTo} href={langHref}>{LANG_NAMES[switchTo]}</a>
 </header>
 <slot />
 <footer class="site"><a href={REPO_URL}>{T.sources}</a></footer>

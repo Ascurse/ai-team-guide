@@ -16,7 +16,7 @@ import SpendMap from '../components/SpendMap.astro';
 import TaskCycle from '../components/TaskCycle.astro';
 import { dataNote } from '../data/freshness.js';
 import { addDataNotes } from './data-notes.mjs';
-import { buildPages, guideBase } from './pages.mjs';
+import { buildPages, guideBase, siteBase } from './pages.mjs';
 
 const GUIDES = { ru: guideRu, en: guideEn };
 
@@ -42,7 +42,7 @@ export async function guidePaths(lang) {
   const widgets = widgetAnchors().map(({ Widget, before }) => ({ Widget, before: before[lang] }));
   // Вики-ссылки vault снимаются здесь: guide.md побайтно совпадает с источником
   const html = addDataNotes((await guide.compiledContent()).replace(/\[\[([^\]]+)\]\]/g, '$1'), dataNote(lang)).replaceAll('<table>', '<div class="tw"><table>').replaceAll('</table>', '</table></div>');
-  const base = guideBase(import.meta.env.BASE_URL.replace(/\/?$/, '/'), lang);
+  const base = guideBase(siteBase(), lang);
   const pages = buildPages({ html, headings: guide.getHeadings(), base, widgets, lang });
   return pages.map((current) => ({ params: { page: current.slug || undefined }, props: { current, pages } }));
 }

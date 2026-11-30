@@ -1,6 +1,6 @@
 ---
 import PostList from '../components/PostList.astro';
-import { otherLang } from '../lib/pages.mjs';
+import { otherLang, siteBase } from '../lib/pages.mjs';
 import { POST_STRINGS } from '../lib/post-strings.mjs';
 import { POST_TYPES } from '../lib/post-types.mjs';
 import { feedUrl, tagIndex, tagUrl } from '../lib/posts.mjs';
@@ -36,7 +36,7 @@ const TEMPLATE_STRINGS = {
 // hasPair — у другого языка есть опубликованная запись с этим тегом
 const { lang, posts, tag, switchHref, hasPair = false } = Astro.props;
 const T = TEMPLATE_STRINGS[lang];
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const base = siteBase();
 const switchTo = otherLang(lang);
 const isTagPage = Boolean(tag);
 const hasPosts = posts.length > 0;
@@ -67,6 +67,7 @@ const feedTags = [...tagIndex(posts).keys()];
       </ul>
     )}
     {hasPosts && <PostList lang={lang} posts={posts} base={base} />}
+    {hasPosts && !isTagPage && <p class="feed-empty-type" hidden>{T.emptyType}</p>}
   </article>
 </main>
 <script src="../scripts/feed-filter.js"></script>

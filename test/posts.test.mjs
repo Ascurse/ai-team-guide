@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { feedItems, feedUrl, formatDate, nextFilterType, postLang, postSlug, postSwitchUrl, postUrl, publishedPosts, rssUrl, searchWithType, tagIndex, tagSwitchUrl, tagUrl, typeFromSearch } from '../src/lib/posts.mjs';
+import { feedItems, feedUrl, formatDate, isFilterEmpty, nextFilterType, postLang, postPair, postSlug, postSwitchUrl, postUrl, publishedPosts, rssUrl, searchWithType, tagIndex, tagPair, tagSwitchUrl, tagUrl, typeFromSearch } from '../src/lib/posts.mjs';
 
 const BASE = '/g/';
 const entry = (id, date, { type = 'note', tags = [], draft = false } = {}) => ({
@@ -35,14 +35,15 @@ test('при равных датах записи идут по slug', () => {
 test('черновик не попадает ни в теги, ни в RSS; опубликованная запись попадает', () => {
   const posts = publishedPosts(entries, 'ru');
   assert.deepEqual([...tagIndex(posts).keys()], ['agents', 'local-models']);
-  const items = feedItems(posts, '/g/', 'ru');
+  const items = feedItems(posts, BASE);
   assert.deepEqual(items.map((item) => item.link), ['/g/posts/a/', '/g/posts/b/']);
   assert.equal(items[0].description, entries[0].data.summary);
-  assert.deepEqual(feedItems([], '/g/', 'ru'), []);
+  assert.deepEqual(feedItems([], BASE), []);
+  assert.deepEqual(feedItems([entries[0], entries[3]], BASE).map((item) => item.link), ['/g/posts/a/', '/g/en/posts/a/']);
 });
 
 test('элемент RSS собран из полей записи', () => {
-  const [item] = feedItems(publishedPosts(entries, 'ru'), BASE, 'ru');
+  const [item] = feedItems(publishedPosts(entries, 'ru'), BASE);
   assert.deepEqual(item, {
     title: 'Заголовок ru/a',
     pubDate: entries[0].data.date,
@@ -59,18 +60,20 @@ test('индекс тегов: ключи по алфавиту, записи п
 });
 
 test('адреса записей, тегов и RSS в обоих языках', () => {
-  assert.equal(postUrl('/g/', 'en', 'a'), '/g/en/posts/a/');
-  assert.equal(tagUrl('/g/', 'ru', 'agents'), '/g/tags/agents/');
-  assert.equal(rssUrl('/g/', 'en'), '/g/en/rss.xml');
-  assert.equal(feedUrl('/g/', 'ru'), '/g/posts/');
+  assert.equal(postUrl(BASE, 'en', 'a'), '/g/en/posts/a/');
+  assert.equal(tagUrl(BASE, 'ru', 'agents'), '/g/tags/agents/');
+  assert.equal(rssUrl(BASE, 'en'), '/g/en/rss.xml');
+  assert.equal(feedUrl(BASE, 'ru'), '/g/posts/');
 });
 
 test('переключатель языка: пара, если она опубликована, иначе лента другого языка', () => {
-  assert.equal(postSwitchUrl({ entries, lang: 'ru', slug: 'a', base: '/g/' }), '/g/en/posts/a/');
-  assert.equal(postSwitchUrl({ entries, lang: 'ru', slug: 'b', base: '/g/' }), '/g/en/posts/');
-  assert.equal(postSwitchUrl({ entries, lang: 'en', slug: 'd', base: '/g/' }), '/g/posts/');
-  assert.equal(tagSwitchUrl({ entries, lang: 'ru', tag: 'local-models', base: '/g/' }), '/g/en/posts/');
-  assert.equal(tagSwitchUrl({ entries, lang: 'ru', tag: 'agents', base: '/g/' }), '/g/en/tags/agents/');
+  assert.equal(postSwitchUrl({ entries, lang: 'ru', slug: 'a', base: BASE }), '/g/en/posts/a/');
+  assert.equal(postSwitchUrl({ entries, lang: 'ru', slug: 'b', base: BASE }), '/g/en/posts/');
+  assert.equal(postSwitchUrl({ entries, lang: 'en', slug: 'd', base: BASE }), '/g/posts/');
+  assert.equal(tagSwitchUrl({ entries, lang: 'ru', tag: 'local-models', base: BASE }), '/g/en/posts/');
+  assert.equal(tagSwitchUrl({ entries, lang: 'ru', tag: 'agents', base: BASE }), '/g/en/tags/agents/');
+  assert.deepEqual(postPair({ entries, lang: 'ru', slug: 'b', base: BASE }), { hasPair: false, switchHref: '/g/en/posts/' });
+  assert.deepEqual(tagPair({ entries, lang: 'ru', tag: 'agents', base: BASE }), { hasPair: true, switchHref: '/g/en/tags/agents/' });
 });
 
 test('дата печатается по UTC, а не по часовому поясу машины', () => {
@@ -97,4 +100,10 @@ test('строка запроса: тип ставится и снимается
   assert.equal(searchWithType('?a=1&type=note&b=2', null), '?a=1&b=2');
   assert.equal(searchWithType('?a=1', 'note'), '?a=1&type=note');
   assert.equal(searchWithType('?type=note', null), '');
+});
+
+test('пустой фильтр: выбран тип, которого нет ни у одной записи', () => {
+  assert.equal(isFilterEmpty(['note', 'research'], 'measurement'), true);
+  assert.equal(isFilterEmpty(['note', 'research'], 'note'), false);
+  assert.equal(isFilterEmpty(['note'], null), false);
 });

@@ -1,4 +1,5 @@
 :root{--w-text:720px}
+body{font-size:1.0625rem;line-height:1.65;color:var(--color-ink-2)}
 .page>*{max-width:var(--w-text)}
 main h1:not(.top){max-width:20ch;font-size:var(--text-section);line-height:1.1;color:var(--color-ink);margin:var(--space-3xl) 0 var(--space-lg);padding-top:var(--space-xl);border-top:1.5px solid var(--color-accent);text-wrap:balance}
 main h2{max-width:28ch;font-size:var(--text-2xl);line-height:1.2;color:var(--color-ink);margin:var(--space-2xl) 0 var(--space-md);text-wrap:balance}

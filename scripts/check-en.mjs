@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GUIDE_PATH, PAGES } from '../src/lib/pages.mjs';
+import { PAGES, guideBase } from '../src/lib/pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -22,9 +22,9 @@ const AUTO_LINK = { ru: /<a href="[^"]*">«[^<]*»<\/a>/g, en: /<a href="[^"]*">
 
 const PAIRS = [
   ...PAGES.map(({ slug }) => ({
-    name: join('en', GUIDE_PATH, slug, 'index.html'),
-    en: join(DIST, 'en', GUIDE_PATH, slug, 'index.html'),
-    ru: join(DIST, GUIDE_PATH, slug, 'index.html'),
+    name: join(guideBase('', 'en'), slug, 'index.html'),
+    en: join(DIST, guideBase('', 'en'), slug, 'index.html'),
+    ru: join(DIST, guideBase('', 'ru'), slug, 'index.html'),
   })),
   { name: 'ai-team-guide.en.html', en: join(OFFLINE, 'ai-team-guide.en.html'), ru: join(OFFLINE, 'ai-team-guide.html') },
 ];

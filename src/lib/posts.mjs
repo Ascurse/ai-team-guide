@@ -14,8 +14,13 @@ export const postUrl = (base, lang, slug) => `${feedUrl(base, lang)}${slug}/`;
 export const tagUrl = (base, lang, tag) => `${langBase(base, lang)}${TAGS_SEGMENT}${tag}/`;
 export const rssUrl = (base, lang) => `${langBase(base, lang)}${RSS_FILE}`;
 
-const byNewestThenSlug = (a, b) =>
-  b.data.date - a.data.date || (postSlug(a.id) < postSlug(b.id) ? -1 : postSlug(a.id) > postSlug(b.id) ? 1 : 0);
+function compareText(a, b) {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
+const byNewestThenSlug = (a, b) => b.data.date - a.data.date || compareText(postSlug(a.id), postSlug(b.id));
 
 export function publishedPosts(entries, lang, { includeDrafts = false } = {}) {
   return entries
@@ -28,27 +33,31 @@ export function tagIndex(posts) {
   for (const post of posts) {
     for (const tag of post.data.tags) index.set(tag, [...(index.get(tag) ?? []), post]);
   }
-  return new Map([...index].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  return new Map([...index].sort(([a], [b]) => compareText(a, b)));
 }
 
-export function postSwitchUrl({ entries, lang, slug, base }) {
+// Пара — опубликованная запись (или тег) с тем же slug в другом языке; без пары переключатель ведёт в ленту
+export function postPair({ entries, lang, slug, base }) {
   const other = otherLang(lang);
   const hasPair = publishedPosts(entries, other).some((post) => postSlug(post.id) === slug);
-  return hasPair ? postUrl(base, other, slug) : feedUrl(base, other);
+  return { hasPair, switchHref: hasPair ? postUrl(base, other, slug) : feedUrl(base, other) };
 }
 
-export function tagSwitchUrl({ entries, lang, tag, base }) {
+export function tagPair({ entries, lang, tag, base }) {
   const other = otherLang(lang);
-  const hasTag = tagIndex(publishedPosts(entries, other)).has(tag);
-  return hasTag ? tagUrl(base, other, tag) : feedUrl(base, other);
+  const hasPair = tagIndex(publishedPosts(entries, other)).has(tag);
+  return { hasPair, switchHref: hasPair ? tagUrl(base, other, tag) : feedUrl(base, other) };
 }
 
-export const feedItems = (posts, base, lang) =>
+export const postSwitchUrl = (options) => postPair(options).switchHref;
+export const tagSwitchUrl = (options) => tagPair(options).switchHref;
+
+export const feedItems = (posts, base) =>
   posts.map((post) => ({
     title: post.data.title,
     pubDate: post.data.date,
     description: post.data.summary,
-    link: postUrl(base, lang, postSlug(post.id)),
+    link: postUrl(base, postLang(post.id), postSlug(post.id)),
     categories: post.data.tags,
   }));
 
@@ -61,6 +70,8 @@ export function typeFromSearch(search) {
 
 // Повторное нажатие на выбранный тип снимает фильтр; null — кнопка «все»
 export const nextFilterType = (current, pressed) => (pressed === current ? null : pressed);
+
+export const isFilterEmpty = (types, current) => current !== null && !types.includes(current);
 
 export function searchWithType(search, type) {
   const params = new URLSearchParams(search);
