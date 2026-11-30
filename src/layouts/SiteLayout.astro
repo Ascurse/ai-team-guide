@@ -1,5 +1,6 @@
 ---
 import { otherLang } from '../lib/pages.mjs';
+import { loadPosts } from '../lib/post-paths.js';
 import { rssUrl } from '../lib/posts.mjs';
 import { siteNav } from '../lib/site.mjs';
 import '../styles/fonts.css';
@@ -19,7 +20,8 @@ const { lang, title, description, ogTitle = title, alternates = {}, switchHref, 
 const T = TEMPLATE_STRINGS[lang];
 const switchTo = otherLang(lang);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const nav = siteNav({ base, lang });
+const hasPosts = (await loadPosts(lang)).length > 0;
+const nav = siteNav({ base, lang, hasPosts });
 ---
 <!doctype html>
 <html lang={lang}>
