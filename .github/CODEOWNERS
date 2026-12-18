@@ -1,0 +1,11 @@
+# Файлы, которые решают, что проходит проверку, и пути с публикацией.
+# Пока автор один, одобрение владельца в правиле ветки не обязательно; список готов на случай второго ревьюера.
+/.github/                @Ascurse
+/.claude/                @Ascurse
+/scripts/check.sh        @Ascurse
+/test/acceptance/        @Ascurse
+/CLAUDE.md               @Ascurse
+/REVIEW.md               @Ascurse
+/package.json            @Ascurse
+/yarn.lock               @Ascurse
+/astro.config.mjs        @Ascurse
