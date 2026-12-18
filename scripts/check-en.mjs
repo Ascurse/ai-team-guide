@@ -1,4 +1,4 @@
-// Ручная проверка английской версии после `yarn build && yarn offline`. В CI не входит
+// Проверка английской версии после `yarn build && yarn offline`; входит в scripts/check.sh
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,4 +1,4 @@
-// Ручная проверка собранного сайта после `yarn build && yarn offline`. В CI не входит
+// Проверка собранного сайта после `yarn build && yarn offline`; входит в scripts/check.sh
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
