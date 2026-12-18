@@ -12,6 +12,12 @@ yarn install --frozen-lockfile --non-interactive --silent
 step "yarn test"
 yarn -s test
 
+# Приёмочные тесты текущей облачной задачи; ACCEPTANCE задают в облачном окружении
+if [ -n "${ACCEPTANCE:-}" ]; then
+  step "приёмка: $ACCEPTANCE"
+  node --test "test/acceptance/$ACCEPTANCE.test.mjs"
+fi
+
 step "yarn build"
 yarn -s build
 
